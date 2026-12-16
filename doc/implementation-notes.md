@@ -34,7 +34,7 @@ src/common/model/          plain axon classes — no mobius imports, fully unit-
 
 src/common/view/
   ├─ WaveDisplayNode.ts    3D Three.js viewport (with threeCompat.ts, the only mobius imports)
-  ├─ threeCompat.ts        typed Three.js compatibility shims for scenerystack/mobius on three ^0.185.1
+  ├─ threeCompat.ts        typed Three.js compatibility shims for scenerystack/mobius on three ~0.185.1
   ├─ WaveSceneCamera.ts    yaw/pitch/range/parallel Properties + camera presets
   ├─ WaveScreenView.ts     shared ScreenView base: 3D node, time control, Reset All, layout
   └─ WaveControlNode.ts, MaterialControlNode.ts, ViewControlNode.ts, …
@@ -57,7 +57,7 @@ preallocated `Float32Array` buffers once per frame instead.
 - **Mobius isolation & explicit WebGL initialization.** `WaveDisplayNode.ts` and `threeCompat.ts`
   are the only files importing three.js/mobius. `threeCompat.ts` installs typed compatibility shims
   (`applyThreeCompatibilityShims()`) so SceneryStack's `mobius` layer runs on modern `three`
-  (`^0.185.1`), restoring `WebGLRenderer.context`, `Scene.dispose()`, and a plain WebGL context
+  (`~0.185.1`), restoring `WebGLRenderer.context`, `Scene.dispose()`, and a plain WebGL context
   probe for `ThreeUtils.isWebGLEnabled()` that accepts software renderers. `WaveDisplayNode`
   represents WebGL scene initialization explicitly through a single nullable `rendering` bundle
   (`rendering: { ... } | null`): when WebGL is unavailable, `rendering` is `null` and a localized
