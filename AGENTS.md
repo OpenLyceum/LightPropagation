@@ -59,7 +59,7 @@ Each screen ships PDOM names, a `*ScreenSummaryContent`, and `*KeyboardHelpConte
 
 ### `package.json` overrides
 
-`three` is `^0.185.1` and `@types/three` is `^0.186.0`. Do not apply the template pin `~0.125.2`. `lodash` and `brace-expansion` match SceneryStackTemplate; the rationale is in that repo's `AGENTS.md`.
+`three` is `^0.185.1`. Do not apply the template pin `~0.125.2`. `lodash` and `brace-expansion` match SceneryStackTemplate; the rationale is in that repo's `AGENTS.md`.
 
 ## Testing
 
