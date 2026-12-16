@@ -90,13 +90,10 @@
     "quarterWave": "Lame quart d'onde",
     "halfWave": "Lame demi-onde",
     "retardationPattern": "Retard : {{degrees}}° = {{waves}} λ",
-    "fastAxis": "Axe rapide",
-    "slowAxis": "Axe lent",
     "fastAxisPattern": "Axe rapide : {{axis}}"
   },
   "keyboardHelp": {
     "rotateViewTitle": "Faire pivoter la vue 3D",
-    "rotateView": "Faire pivoter la vue",
     "zoomViewTitle": "Zoomer la vue 3D",
     "zoomView": "Zoomer ou dézoomer"
   },

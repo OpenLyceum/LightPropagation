@@ -90,13 +90,10 @@
     "quarterWave": "Lámina de cuarto de onda",
     "halfWave": "Lámina de media onda",
     "retardationPattern": "Retardo: {{degrees}}° = {{waves}} λ",
-    "fastAxis": "Eje rápido",
-    "slowAxis": "Eje lento",
     "fastAxisPattern": "Eje rápido: {{axis}}"
   },
   "keyboardHelp": {
     "rotateViewTitle": "Rotar la vista 3D",
-    "rotateView": "Rotar la vista",
     "zoomViewTitle": "Ampliar la vista 3D",
     "zoomView": "Acercar o alejar"
   },

@@ -90,13 +90,10 @@
     "quarterWave": "Quarter-wave plate",
     "halfWave": "Half-wave plate",
     "retardationPattern": "Retardation: {{degrees}}° = {{waves}} λ",
-    "fastAxis": "Fast axis",
-    "slowAxis": "Slow axis",
     "fastAxisPattern": "Fast axis: {{axis}}"
   },
   "keyboardHelp": {
     "rotateViewTitle": "Rotate 3D View",
-    "rotateView": "Rotate view",
     "zoomViewTitle": "Zoom 3D View",
     "zoomView": "Zoom in or out"
   },
