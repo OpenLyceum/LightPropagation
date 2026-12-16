@@ -9,8 +9,10 @@
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, type Node, Text, VBox } from "scenerystack/scenery";
 import { RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import LightPropagationColors from "../../LightPropagationColors.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../LightPropagationButtonOptions.js";
@@ -70,16 +72,25 @@ export class ViewControlNode extends VBox {
       ["front", controls.views.frontStringProperty, commonA11y.cameraPresets.frontStringProperty],
       ["back", controls.views.backStringProperty, commonA11y.cameraPresets.backStringProperty],
     ];
-    const presetButtons = presetEntries.map(
-      ([preset, label, defaultAccessibleName]) =>
-        new RectangularPushButton({
-          ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
-          content: new Text(label, { font: CONTROL_FONT, fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 60 }),
-          baseColor: LightPropagationColors.controlSurfaceColorProperty,
-          listener: () => camera.setPreset(preset),
-          accessibleName: options.accessibleNames.presets?.[preset] ?? defaultAccessibleName,
-        }),
-    );
+    const cameraViewUtterance = new Utterance();
+    const presetButtons = presetEntries.map(([preset, label, defaultAccessibleName]) => {
+      const accessibleName = options.accessibleNames.presets?.[preset] ?? defaultAccessibleName;
+      const button = new RectangularPushButton({
+        ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
+        content: new Text(label, { font: CONTROL_FONT, fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 60 }),
+        baseColor: LightPropagationColors.controlSurfaceColorProperty,
+        listener: () => {
+          camera.setPreset(preset);
+          cameraViewUtterance.alert = StringUtils.fillIn(
+            commonA11y.responses.cameraViewChangedPatternStringProperty.value,
+            { view: accessibleName.value },
+          );
+          button.addAccessibleContextResponse(cameraViewUtterance);
+        },
+        accessibleName,
+      });
+      return button;
+    });
     // 2×2 grid of preset buttons.
     const presetGrid = new VBox({
       children: [

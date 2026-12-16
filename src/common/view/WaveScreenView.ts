@@ -17,11 +17,13 @@ import type { TReadOnlyProperty } from "scenerystack/axon";
 import type { Bounds2 } from "scenerystack/dot";
 import { Vector2 } from "scenerystack/dot";
 import { getGlobal, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import type { ScreenViewOptions } from "scenerystack/sim";
 import { Dialog, ScreenView } from "scenerystack/sim";
 import { RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import LightPropagationColors from "../../LightPropagationColors.js";
 import { CAMERA_RANGE_DEFAULT, CAMERA_RANGE_TWO_COLUMN, SCREEN_VIEW_MARGIN } from "../../LightPropagationConstants.js";
@@ -30,6 +32,7 @@ import {
   FLAT_RESET_ALL_BUTTON_OPTIONS,
   LIGHT_SURFACE_TEXT_FILL,
 } from "../LightPropagationButtonOptions.js";
+import type { PolarizationType } from "../model/PolarizationType.js";
 import type { WaveSceneModel } from "../model/WaveSceneModel.js";
 import { CONTROL_FONT } from "./LightPropagationControlOptions.js";
 import { WaveDisplayNode } from "./WaveDisplayNode.js";
@@ -123,6 +126,32 @@ export class WaveScreenView extends ScreenView {
       bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
     });
     this.addChild(this.resetAllButton);
+
+    const commonA11y = StringManager.getInstance().getCommonA11yStrings();
+    const polarizationUtterance = new Utterance();
+    const polarizationDescriptionMap: Record<PolarizationType, TReadOnlyProperty<string>> = {
+      vertical: commonA11y.polarizationDescription.verticalStringProperty,
+      horizontal: commonA11y.polarizationDescription.horizontalStringProperty,
+      leftCircular: commonA11y.polarizationDescription.leftCircularStringProperty,
+      rightCircular: commonA11y.polarizationDescription.rightCircularStringProperty,
+    };
+    const announcePolarization = (polarization: PolarizationType): void => {
+      polarizationUtterance.alert = StringUtils.fillIn(
+        commonA11y.responses.wavePolarizationPatternStringProperty.value,
+        { polarization: polarizationDescriptionMap[polarization].value },
+      );
+      this.addAccessibleContextResponse(polarizationUtterance);
+    };
+    model.scene.wave1.polarizationProperty.lazyLink(announcePolarization);
+    model.scene.wave2.polarizationProperty.lazyLink(announcePolarization);
+
+    const sumUtterance = new Utterance();
+    model.scene.sumEnabledProperty.lazyLink((enabled) => {
+      sumUtterance.alert = enabled
+        ? commonA11y.responses.sumShownStringProperty
+        : commonA11y.responses.sumHiddenStringProperty;
+      this.addAccessibleContextResponse(sumUtterance);
+    });
   }
 
   /**

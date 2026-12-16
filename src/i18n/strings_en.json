@@ -112,7 +112,15 @@
         "rightCircular": "right circularly polarized"
       },
       "motionPlaying": "animating",
-      "motionPaused": "paused"
+      "motionPaused": "paused",
+      "responses": {
+        "materialInserted": "Material inserted into the wave path.",
+        "materialRemoved": "Material removed from the wave path.",
+        "sumShown": "Superposition sum curve shown.",
+        "sumHidden": "Superposition sum curve hidden.",
+        "wavePolarizationPattern": "Wave is {{polarization}}.",
+        "cameraViewChangedPattern": "Camera switched to {{view}}."
+      }
     },
     "intro": {
       "screenSummary": {
@@ -149,6 +157,10 @@
       "currentDetailsPattern": "The vertical component has amplitude {{amplitude1}} of 10 and the horizontal component has amplitude {{amplitude2}} of 10; the phase difference is {{phase}} degrees. The wave plate is {{plateState}} with a retardation of {{retardation}} degrees. The animation is {{motionState}}.",
       "plateInserted": "inserted",
       "plateRemoved": "removed",
+      "responses": {
+        "quarterWaveApplied": "Quarter-wave plate applied; 90 degrees retardation.",
+        "halfWaveApplied": "Half-wave plate applied; 180 degrees retardation."
+      },
       "waveView": {
         "accessibleName": "3D wave view",
         "accessibleHelpText": "Rotate the view with the arrow keys; zoom with plus and minus."

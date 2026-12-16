@@ -84,20 +84,31 @@ export class WavePlatesScreenView extends WaveScreenView {
     );
 
     // Exact plate presets (see WavePlatesModel for the on-grid values).
-    const plateButtonEntries: [typeof plates.quarterWaveStringProperty, () => void][] = [
-      [plates.quarterWaveStringProperty, () => model.applyQuarterWavePlate()],
-      [plates.halfWaveStringProperty, () => model.applyHalfWavePlate()],
+    const plateButtonEntries: [
+      typeof plates.quarterWaveStringProperty,
+      () => void,
+      typeof a11y.responses.quarterWaveAppliedStringProperty,
+    ][] = [
+      [
+        plates.quarterWaveStringProperty,
+        () => model.applyQuarterWavePlate(),
+        a11y.responses.quarterWaveAppliedStringProperty,
+      ],
+      [plates.halfWaveStringProperty, () => model.applyHalfWavePlate(), a11y.responses.halfWaveAppliedStringProperty],
     ];
-    const plateButtons = plateButtonEntries.map(
-      ([label, listener]) =>
-        new RectangularPushButton({
-          ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
-          content: new Text(label, { font: CONTROL_FONT, fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 160 }),
-          baseColor: LightPropagationColors.controlSurfaceColorProperty,
-          listener,
-          accessibleName: label,
-        }),
-    );
+    const plateButtons = plateButtonEntries.map(([label, applyPlate, responseProperty]) => {
+      const button = new RectangularPushButton({
+        ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
+        content: new Text(label, { font: CONTROL_FONT, fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 160 }),
+        baseColor: LightPropagationColors.controlSurfaceColorProperty,
+        listener: () => {
+          applyPlate();
+          button.addAccessibleContextResponse(responseProperty);
+        },
+        accessibleName: label,
+      });
+      return button;
+    });
 
     const materialControl = new MaterialControlNode(scene.material, {
       titleStringProperty: controls.material.wavePlateTitleStringProperty,

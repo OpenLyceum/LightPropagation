@@ -112,7 +112,15 @@
         "rightCircular": "de polarización circular derecha"
       },
       "motionPlaying": "en animación",
-      "motionPaused": "en pausa"
+      "motionPaused": "en pausa",
+      "responses": {
+        "materialInserted": "Material insertado en la trayectoria de la onda.",
+        "materialRemoved": "Material retirado de la trayectoria de la onda.",
+        "sumShown": "Curva de superposición mostrada.",
+        "sumHidden": "Curva de superposición oculta.",
+        "wavePolarizationPattern": "La onda es {{polarization}}.",
+        "cameraViewChangedPattern": "Cámara ajustada a {{view}}."
+      }
     },
     "intro": {
       "screenSummary": {
@@ -149,6 +157,10 @@
       "currentDetailsPattern": "La componente vertical tiene amplitud {{amplitude1}} de 10 y la componente horizontal tiene amplitud {{amplitude2}} de 10; la diferencia de fase es de {{phase}} grados. La lámina de onda está {{plateState}} con un retardo de {{retardation}} grados. La animación está {{motionState}}.",
       "plateInserted": "insertada",
       "plateRemoved": "retirada",
+      "responses": {
+        "quarterWaveApplied": "Lámina de cuarto de onda aplicada; retardo de 90 grados.",
+        "halfWaveApplied": "Lámina de media onda aplicada; retardo de 180 grados."
+      },
       "waveView": {
         "accessibleName": "Vista 3D de las ondas",
         "accessibleHelpText": "Gira la vista con las teclas de flecha; acerca o aleja con más y menos."

@@ -112,7 +112,15 @@
         "rightCircular": "à polarisation circulaire droite"
       },
       "motionPlaying": "en cours d'animation",
-      "motionPaused": "en pause"
+      "motionPaused": "en pause",
+      "responses": {
+        "materialInserted": "Matériau inséré sur le trajet de l'onde.",
+        "materialRemoved": "Matériau retiré du trajet de l'onde.",
+        "sumShown": "Courbe de superposition affichée.",
+        "sumHidden": "Courbe de superposition masquée.",
+        "wavePolarizationPattern": "L'onde est {{polarization}}.",
+        "cameraViewChangedPattern": "Caméra réglée sur {{view}}."
+      }
     },
     "intro": {
       "screenSummary": {
@@ -149,6 +157,10 @@
       "currentDetailsPattern": "La composante verticale a une amplitude de {{amplitude1}} sur 10 et la composante horizontale une amplitude de {{amplitude2}} sur 10 ; le déphasage est de {{phase}} degrés. La lame d'onde est {{plateState}} avec un retard de {{retardation}} degrés. L'animation est {{motionState}}.",
       "plateInserted": "insérée",
       "plateRemoved": "retirée",
+      "responses": {
+        "quarterWaveApplied": "Lame quart d'onde appliquée ; retard de 90 degrés.",
+        "halfWaveApplied": "Lame demi-onde appliquée ; retard de 180 degrés."
+      },
       "waveView": {
         "accessibleName": "Vue 3D des ondes",
         "accessibleHelpText": "Faites pivoter la vue avec les touches fléchées ; zoomez avec plus et moins."

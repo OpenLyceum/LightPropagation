@@ -74,6 +74,7 @@ export class MaterialControlNode extends VBox {
     // (dichroic filter)") rather than a generic "Insert material", so it
     // contains the visible label — WCAG 2.5.3 Label in Name, which speech-input
     // users rely on to activate the control by the words they can see.
+    const commonA11y = StringManager.getInstance().getCommonA11yStrings();
     const insertCheckbox = new ThemedCheckbox(
       material.enabledProperty,
       new Text(options.titleStringProperty, {
@@ -85,6 +86,8 @@ export class MaterialControlNode extends VBox {
         accessibleName: new PatternStringProperty(controls.material.insertPatternStringProperty, {
           material: options.titleStringProperty,
         }),
+        accessibleContextResponseChecked: commonA11y.responses.materialInsertedStringProperty,
+        accessibleContextResponseUnchecked: commonA11y.responses.materialRemovedStringProperty,
       },
     );
     children.push(insertCheckbox);
