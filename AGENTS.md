@@ -59,7 +59,13 @@ Each screen ships PDOM names, a `*ScreenSummaryContent`, and `*KeyboardHelpConte
 
 ### `package.json` overrides
 
-`three` is `^0.185.1`. Do not apply the template pin `~0.125.2`. `lodash` and `brace-expansion` match SceneryStackTemplate; the rationale is in that repo's `AGENTS.md`.
+`three` is pinned to `~0.185.1` (not the template's `~0.125.2`). LightPropagation is the only sim
+in the fleet that imports `scenerystack/mobius` / `three` (`WaveDisplayNode.ts` + `threeCompat.ts`),
+so it pins a modern, CVE-free `three` release rather than `0.125.x` (which still carries open CVEs
+such as GHSA-7vvq-7r29-5vg3) and uses `threeCompat.ts` to bridge `mobius`'s legacy hooks. Use a
+tilde pin (`~`) rather than a caret (`^`) so minor releases do not drift under the compatibility
+shims. Do not apply the template pin `~0.125.2`. `lodash` and `brace-expansion` match
+SceneryStackTemplate; the rationale is in that repo's `AGENTS.md`.
 
 ## Testing
 
