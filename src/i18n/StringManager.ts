@@ -90,6 +90,11 @@ export class StringManager {
     };
   }
 
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
+  }
+
   /** Simulation-specific preferences strings (Preferences → Simulation). */
   public getPreferences(): {
     readonly titleStringProperty: ReadOnlyProperty<string>;
