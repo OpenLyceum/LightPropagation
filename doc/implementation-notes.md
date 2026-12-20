@@ -1,9 +1,8 @@
-# Implementation Notes - Light Propagation
+# Light Propagation — Implementation Notes
 
-Developer-facing notes on the architecture. The physics itself is documented for educators in
-[model.md](./model.md).
+Notes for maintainers. The physics is documented for educators in [model.md](./model.md).
 
-## Architecture Overview
+## Architecture
 
 Light Propagation is a four-screen SceneryStack simulation of light passing through polarizers and
 wave plates, with a true-3D wave view rendered through `scenerystack/mobius` (three.js). All four
@@ -18,8 +17,9 @@ main.ts
   └─ src/lab/              LabScreen: full EMANIM parity (presets menu, all controls, permalinks)
 
 src/preferences/           lightPropagationQueryParameters + Preferences dialog
-src/common/                TimeModel, LightPropagationPanel, LightPropagationButtonOptions,
-                           LightPropagationScreenIcons
+src/common/                TimeModel (composed into WaveSceneModel, unitless, starts playing),
+                           LightPropagationPanel / LightPropagationButtonOptions (projector-safe
+                           panels and flat buttons), LightPropagationScreenIcons
 
 src/common/model/          plain axon classes — no mobius imports, fully unit-testable
   ├─ PolarizationType.ts   "vertical" | "horizontal" | "leftCircular" | "rightCircular"
@@ -71,13 +71,6 @@ preallocated `Float32Array` buffers once per frame instead.
   range from `SCENE_FRAMING`. Screens with two panel columns must start further out, or the right
   end of the axis — the transmitted wave and its E-vector arrow — hides behind the controls.
 
-## Common components
-
-- `LightPropagationPanel` — pre-themed panel; all control panels use it for automatic projector-mode switching.
-- `LightPropagationButtonOptions` — flat button/combo-box option bundles (see `AGENTS.md`).
-- `LightPropagationScreenIcons` — programmatic `ScreenIcon` factories for all four screens (`Intro`, `Polarization`, `Wave Plates`, `Lab`).
-- `TimeModel` — template-owned `src/common/TimeModel.ts`, composed into `WaveSceneModel` with `{ initiallyPlaying: true, units: null }` (unitless clock counting EMANIM axis units).
-
 ## Preset / permalink flow
 
 - **Presets (Lab):** `src/common/model/LabPresets.ts` → `LabModel.presetProperty` → `scene.applyState()`.
@@ -92,14 +85,15 @@ preallocated `Float32Array` buffers once per frame instead.
   `WaveSceneState`. `LabScreen` feeds mapped state as `LabModel`'s initial state so Reset All
   restores the permalink.
 
-## Disposal
+## Accessibility
 
-Screens live for the whole sim session, so nothing needs `dispose()` under normal use. Three.js
-resources in `WaveDisplayNode` are created once per screen and reused.
+Each screen has its own `*ScreenSummaryContent` and `*KeyboardHelpContent`, with strings under
+`a11y.<screenKey>`. The 3D view is a single focusable node: arrow keys / WASD orbit the camera
+through a `RichDragListener`, and `+` / `=` / `-` zoom (`WaveViewHotkeyData.ts`, shared by the
+listener and the help row). Shared phrase builders for the summaries live in
+`src/common/view/summaryPhrases.ts`.
 
 ## Testing
-
-Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
 
 - **Unit & leak tests** (`npm test`, Vitest with `happy-dom` and `--expose-gc`):
   - `tests/WaveEquations.test.ts`, `tests/FieldSampler.test.ts` — pure field math and grid sampling
@@ -107,23 +101,16 @@ Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
   - `tests/WavePlatesModel.test.ts` — retardation Δφ and the exact QWP/HWP presets
   - `tests/LabPresets.test.ts`, `tests/labQueryParameterMapping.test.ts` — presets, validated
     permalink overrides, and state→preset matching so a copied link reopens with its preset selected
-  - `tests/memory-leak.test.ts` — fleet-standard WeakRef/GC regression suite (`tests/helpers/memoryLeak.ts`)
-- **Architecture & Biome plugins:** `tests/architecture.node-test.ts` and
-  `tests/biome-plugins.node-test.ts` (`npm run test:architecture`), plus `npm run check:architecture`
-  and `npm run check:unused`.
+  - `tests/memory-leak.test.ts` — `TimeModel` dispose and that a dropped `WaveSceneModel` is collected
 - **Fuzz & soak:** `tests/fuzz/fuzz.spec.ts` (`npm run test:fuzz`) and headless/browser memory
   soaks in `tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` (`npm run test:soak`).
 
-Gate: `npm run check && npm run lint && npm run check:architecture && npm run check:unused && npm run build && npm test`.
-
-## Multi-screen pattern
-
-Per-screen folders (`src/intro/`, `src/polarization/`, `src/wave-plates/`, `src/lab/`),
-`StringManager` getters for screen names and a11y (`getIntroA11yStrings()`, …), and shared physics
-in `src/common/`. See [SceneryStackTemplate `doc/multi-screen.md`](https://github.com/OpenLyceum/SceneryStackTemplate/blob/main/doc/multi-screen.md)
-for the fleet convention when adding screens.
+The 3D layer has no automated test (happy-dom has no WebGL); check it by eye against the EMANIM
+web app after any change to `WaveDisplayNode.ts`, `threeCompat.ts` or the `three` pin.
 
 ## Known gaps
 
 - `THREE.Line` renders 1 px on ANGLE/Windows; thicker sum curves would need `Line2` or a ribbon mesh.
 - es/fr translations were machine-drafted and marked for native review.
+- Screens live for the whole session and the three.js resources in `WaveDisplayNode` are created
+  once per screen, so nothing is disposed during normal use.

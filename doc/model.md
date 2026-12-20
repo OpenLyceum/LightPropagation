@@ -1,8 +1,7 @@
-# Model - Light Propagation
+# Light Propagation — Model
 
-This document describes the model (the underlying physics, math, and behavior) for the simulation, in
-terms appropriate for an educator. It is the companion to
-[implementation-notes.md](./implementation-notes.md), which targets developers.
+The physics behind Light Propagation, for educators. Architecture and code notes for developers are
+in [implementation-notes.md](./implementation-notes.md).
 
 ## Overview
 
@@ -42,7 +41,7 @@ sampled at 289 points, step π/18), and time is measured so that the vacuum phas
 | Material length number | m | slab length L = m·π/2 | 1 – 32 (integer), default 16 |
 | Refractive index (per wave) | n | direct | 1.00 – 2.00, step 0.05, default 1.00 |
 | Extinction coefficient (per wave) | κ | direct | 0.00 – 1.00, step 0.05, default 0.00 |
-| Time | t | advances π/18 axis units per 1/30 s at normal speed (TIME_SCALE = 30π/18 ≈ 5.236 axis units/s) | — |
+| Time | t | advances π/18 axis units per 1/30 s at normal speed (TIME_SCALE = 30π/18 ≈ 5.236 axis units/s) | slow ×0.25, normal ×1, fast ×2 |
 
 ## Governing equations
 
@@ -106,7 +105,8 @@ Because n and κ are per wave, a single slab models:
 
 The Wave Plates screen's preset buttons use exact on-grid values at w = 4 (ƛ = 1): quarter-wave =
 {m = 20, n₁ = 1.05, n₂ = 1.00} → Δφ = π/2, and half-wave = {m = 20, n₁ = 1.10, n₂ = 1.00} → Δφ = π.
-(The default m = 16 cannot reach π/2 exactly with 0.05 index steps.)
+The Wave Plates screen starts as the quarter-wave plate. (The default m = 16 cannot reach π/2
+exactly with 0.05 index steps.)
 
 ## Simplifications and assumptions
 
