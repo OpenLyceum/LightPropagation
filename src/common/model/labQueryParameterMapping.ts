@@ -19,9 +19,9 @@
  *
  * The QueryStringMachine declarations live in
  * src/preferences/lightPropagationQueryParameters.ts. Permalink writing does
- * not read the address bar: the caller passes already-parsed passthrough
- * values (locale, screen selection, the absorption preference) and this
- * module serializes those plus the Lab state.
+ * not read the address bar: the caller passes the session's current
+ * passthrough values (locale, screen selection, the absorption preference) and
+ * this module serializes those plus the Lab state.
  */
 
 import type { PolarizationType } from "../../common/model/PolarizationType.js";
@@ -201,9 +201,8 @@ export function queryStringFromState(providedState: WaveSceneState): string {
 }
 
 /**
- * Already-validated query values the Lab state mapping does not own. The
- * caller reads them from QueryStringMachine (startup locale / screen selection
- * and the absorption preference). This module only writes them.
+ * Already-validated query values the Lab state mapping does not own; see
+ * getPermalinkPassthrough(). This module only writes them.
  */
 export type PermalinkPassthrough = {
   locale?: string;

@@ -5,7 +5,7 @@
  * node (arrow / WASD via RichDragListener) and is documented with
  * MoveDraggableItemsKeyboardHelpSection rather than a second key list.
  *
- * The zoom listener and the help row both read `ZOOM`.
+ * The zoom listener and the help row both read `zoom`.
  */
 
 import { HotkeyData } from "scenerystack/scenery";
@@ -15,7 +15,9 @@ const keyboardHelp = StringManager.getInstance().getKeyboardHelpStrings();
 
 export const WaveViewHotkeyData = {
   zoom: new HotkeyData({
-    keys: ["plus", "equals", "minus"],
+    // "plus" is only the numpad key; on the main keyboard + is Shift and =, so
+    // = zooms in whether or not Shift is down.
+    keys: ["plus", "shift?+equals", "minus"],
     repoName: "light-propagation",
     keyboardHelpDialogLabelStringProperty: keyboardHelp.zoomViewStringProperty,
     keyboardHelpDialogPDOMLabelStringProperty: keyboardHelp.zoomViewStringProperty,

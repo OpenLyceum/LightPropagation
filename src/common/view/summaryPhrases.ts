@@ -3,7 +3,8 @@
  *
  * Small factories for the live phrase Properties used by every screen's
  * accessible summary: a wave's polarization description ("vertically
- * polarized"), and boolean state phrases (inserted/removed, animating/paused).
+ * polarized"), and boolean state phrases (inserted/removed, sum shown/hidden,
+ * animating/paused).
  * Each result also re-derives when the locale changes.
  */
 
@@ -48,6 +49,16 @@ export function scopedNameProperty(
   scopeProperty: TReadOnlyProperty<string>,
 ): TReadOnlyProperty<string> {
   return new DerivedProperty([labelProperty, scopeProperty], (label, scope) => `${label}, ${scope}`);
+}
+
+/** Localized sentence saying whether the sum of the two waves is shown. */
+export function sumStateProperty(sumEnabledProperty: TReadOnlyProperty<boolean>): TReadOnlyProperty<string> {
+  const common = StringManager.getInstance().getCommonA11yStrings();
+  return booleanPhraseProperty(
+    sumEnabledProperty,
+    common.sumStateShownStringProperty,
+    common.sumStateHiddenStringProperty,
+  );
 }
 
 /** Localized "animating" / "paused" phrase for the play state. */

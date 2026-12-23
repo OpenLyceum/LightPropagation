@@ -1,7 +1,7 @@
 /**
  * WaveTimeControlNode.ts
  *
- * The sim's TimeControlNode: play/pause + step-forward + slow/normal/fast
+ * The sim's TimeControlNode: play/pause + step-forward + fast/normal/slow
  * radio buttons, bound to a WaveSceneModel's timer and speed, with the flat
  * button appearance and readable speed-radio labels.
  */
@@ -22,6 +22,7 @@ export class WaveTimeControlNode extends TimeControlNode {
     const options = optionize<WaveTimeControlNodeOptions, EmptySelfOptions, TimeControlNodeOptions>()(
       {
         timeSpeedProperty: scene.timeSpeedProperty,
+        timeSpeeds: [...scene.timeSpeeds],
         playPauseStepButtonOptions: {
           ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
           stepForwardButtonOptions: {

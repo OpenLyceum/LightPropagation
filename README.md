@@ -54,6 +54,7 @@ npm start        # dev server → http://localhost:5173
 | `npm run preview` | Preview the production build locally |
 | `npm test` | Run Vitest unit tests (includes memory-leak suite) |
 | `npm run test:watch` | Vitest in watch mode |
+| `npm run test:browser` | Playwright checks of keys, speech and links (`tests/browser/`) |
 | `npm run test:fuzz` | Playwright fuzz smoke: pointer (`?fuzz`) + keyboard (`?fuzzBoard`), with `?ea`, 30s each |
 | `npm run test:fuzz -- 90` | Same fuzz for 90 seconds (`--duration 90` or `FUZZ_DURATION=90` also work) |
 | `npm run test:fuzz:quick` | Shorter fuzz smoke (10s) |

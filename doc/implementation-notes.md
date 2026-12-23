@@ -26,7 +26,7 @@ src/common/model/          plain axon classes — no mobius imports, fully unit-
   ├─ WaveEquations.ts      pure static math: region phase/decay, field components, B from E
   ├─ EMWave.ts             one wave's Properties (enabled, polarization, A, w, δ, reversed)
   ├─ OpticalMaterial.ts    slab Properties (enabled, m, n/κ per wave, sameAsWave1 coupling)
-  ├─ FieldSampler.ts       static 289-point x-grid + preallocated Float32Array field buffers
+  ├─ FieldSampler.ts       static 1153-point x-grid + preallocated Float32Array field buffers
   ├─ WaveSceneState.ts     serializable state type + defaults + merge + clamp/snap validator
   ├─ WaveSceneModel.ts     shared screen-model core (composed, not subclassed)
   ├─ LabPresets.ts         20 EMANIM presets as PartialWaveSceneState entries
@@ -83,14 +83,16 @@ preallocated `Float32Array` buffers once per frame instead.
   defaults) are excluded from `getLabQueryParameterValues()` rather than silently overriding a
   selected preset; finite numeric overrides are clamped and snapped to the slider grid by
   `WaveSceneState`. `LabScreen` feeds mapped state as `LabModel`'s initial state so Reset All
-  restores the permalink.
+  restores the permalink. "Copy link" passes the live locale and absorption preference to
+  `getPermalinkPassthrough()` and always writes `initialScreen=4` (the Lab's position in `main.ts`).
 
 ## Accessibility
 
 Each screen has its own `*ScreenSummaryContent` and `*KeyboardHelpContent`, with strings under
 `a11y.<screenKey>`. The 3D view is a single focusable node: arrow keys / WASD orbit the camera
-through a `RichDragListener`, and `+` / `=` / `-` zoom (`WaveViewHotkeyData.ts`, shared by the
-listener and the help row). Shared phrase builders for the summaries live in
+through a `RichDragListener`, and `+` (Shift with `=`, or the numpad key) / `=` / `-` zoom (`WaveViewHotkeyData.ts`, shared by the
+listener and the help row). It has the `application` role so screen readers pass the arrow keys
+through. The zoom buttons in `ViewControlNode` are the touch equivalent. Shared phrase builders for the summaries live in
 `src/common/view/summaryPhrases.ts`.
 
 ## Testing
@@ -98,14 +100,18 @@ listener and the help row). Shared phrase builders for the summaries live in
 - **Unit & leak tests** (`npm test`, Vitest with `happy-dom` and `--expose-gc`):
   - `tests/WaveEquations.test.ts`, `tests/FieldSampler.test.ts` — pure field math and grid sampling
   - `tests/WaveSceneModel.test.ts`, `tests/TimeModel.test.ts` — physics, state round-trip, and time stepping
+  - `tests/PolarizationModel.test.ts`, `tests/LabModel.test.ts`, `tests/WaveSceneCamera.test.ts` —
+    the fixed-axis polarizer, the preset selector, and orbit/zoom
   - `tests/WavePlatesModel.test.ts` — retardation Δφ and the exact QWP/HWP presets
   - `tests/LabPresets.test.ts`, `tests/labQueryParameterMapping.test.ts` — presets, validated
     permalink overrides, and state→preset matching so a copied link reopens with its preset selected
   - `tests/memory-leak.test.ts` — `TimeModel` dispose and that a dropped `WaveSceneModel` is collected
+- **Browser checks** (`npm run test:browser`): `tests/browser/interaction.spec.ts` covers zoom keys and
+  buttons, drag direction, live-region messages, the copied link, and the no-WebGL fallback.
 - **Fuzz & soak:** `tests/fuzz/fuzz.spec.ts` (`npm run test:fuzz`) and headless/browser memory
   soaks in `tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` (`npm run test:soak`).
 
-The 3D layer has no automated test (happy-dom has no WebGL); check it by eye against the EMANIM
+What the 3D layer draws has no automated test (happy-dom has no WebGL); check it by eye against the EMANIM
 web app after any change to `WaveDisplayNode.ts`, `threeCompat.ts` or the `three` pin.
 
 ## Known gaps

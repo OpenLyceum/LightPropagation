@@ -33,6 +33,12 @@ const PRESET_FORWARDS: Record<CameraPreset, Vector3> = {
   back: new Vector3(1, 0, 0),
 };
 
+/** Radians of orbit per pixel of drag. */
+const ORBIT_SPEED = 0.005;
+
+/** Zoom factor for one key press or zoom-button press. */
+const ZOOM_STEP_FACTOR = 1.1;
+
 const MAX_PITCH = (89 * Math.PI) / 180;
 
 function presetYaw(preset: CameraPreset): number {
@@ -89,9 +95,27 @@ export class WaveSceneCamera {
   }
 
   /** Orbits by the given angular deltas (radians), clamping pitch to ±89°. */
-  public orbit(deltaYaw: number, deltaPitch: number): void {
+  private orbit(deltaYaw: number, deltaPitch: number): void {
     this.yawProperty.value += deltaYaw;
     this.pitchProperty.value = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pitchProperty.value + deltaPitch));
+  }
+
+  /**
+   * Orbits for a drag of (dx, dy) pixels (y down), so that the near side of
+   * the scene follows the pointer.
+   */
+  public orbitByDrag(dx: number, dy: number): void {
+    this.orbit(dx * ORBIT_SPEED, dy * ORBIT_SPEED);
+  }
+
+  /** Zooms in by one step. */
+  public zoomIn(): void {
+    this.zoomBy(1 / ZOOM_STEP_FACTOR);
+  }
+
+  /** Zooms out by one step. */
+  public zoomOut(): void {
+    this.zoomBy(ZOOM_STEP_FACTOR);
   }
 
   /** Multiplies the range by `factor` (> 1 zooms out), clamped to 6–60. */

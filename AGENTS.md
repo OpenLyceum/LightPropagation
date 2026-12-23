@@ -37,10 +37,12 @@ Shared code uses the `LightPropagation` prefix; per-screen code uses `Intro` / `
 ## Model
 
 - **Core:** `WaveSceneModel` holds two `EMWave`s, optional `OpticalMaterial` slab, sum toggle, and
-  time speed. Field samples come from pure `WaveEquations` math on a fixed 289-point grid
+  time speed. Field samples come from pure `WaveEquations` math on a fixed 1153-point grid
   (`FieldSampler`).
 - **Units:** EMANIM dimensionless units (c = 1), not SI. See `doc/model.md` for control → model
   mappings and region phase/decay equations.
+- **Extinction:** κ₁/κ₂ act on wave 1/wave 2 (EMANIM), except on the Polarization screen, where
+  `extinctionActsOn: "axes"` applies them to the vertical/horizontal field components of both waves.
 - **State:** `WaveSceneState` is physics-only (presets + permalinks); camera/display toggles are
   excluded. Lab watches `scene.stateProperties` and flips to `"custom"` on manual edits.
 - **Composition:** Screen models hold `scene: WaveSceneModel` with a `PartialWaveSceneState` for
@@ -78,6 +80,10 @@ SceneryStackTemplate; the rationale is in that repo's `AGENTS.md`.
 | `tests/LabPresets.test.ts` | 20 EMANIM preset states (and their mutual distinctness) |
 | `tests/WavePlatesModel.test.ts` | Retardation Δφ, its displayed magnitude, QWP/HWP presets |
 | `tests/labQueryParameterMapping.test.ts` | Permalink encode/decode |
+| `tests/PolarizationModel.test.ts` | Fixed-axis polarizer, shared wavelength |
+| `tests/LabModel.test.ts` | Preset selector and reset |
+| `tests/WaveSceneCamera.test.ts` | Drag direction, zoom steps |
+| `tests/browser/interaction.spec.ts` | Playwright: zoom keys, speech, copied link, no-WebGL (`npm run test:browser`) |
 | `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression |
 
 Put unit tests only under root `tests/` (never co-locate or use `__tests__/`). Run `npm test`; CI

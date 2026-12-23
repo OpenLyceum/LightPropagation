@@ -201,40 +201,27 @@ export function getLabQueryParameterValues(): LabQueryParameterValues {
   };
 }
 
+/** The Lab's 1-based position among the screens in main.ts, as `initialScreen` counts them. */
+const LAB_SCREEN_NUMBER = "4";
+
 /**
- * Passthrough values for the Lab "Copy link" button: locale, screen selection,
- * and the absorption preference, taken from the already-parsed query schema.
- * Does not read `location.search`.
+ * Passthrough values for the Lab "Copy link" button. The locale and the
+ * absorption law are the session's current values, supplied by the caller,
+ * because both can change after startup. `initialScreen` always names the Lab,
+ * where the button is, whatever screen this session opened on. Only a `screens`
+ * subset is fixed at startup, so that comes from the parsed query schema.
  */
-export function getPermalinkPassthrough(): PermalinkPassthrough {
-  const passthrough: PermalinkPassthrough = {};
-  if (QueryStringMachine.containsKey("locale")) {
-    const locale = getGlobal("phet.chipper.locale");
-    if (typeof locale === "string" && locale.length > 0) {
-      passthrough.locale = locale;
-    }
-  }
+export function getPermalinkPassthrough(locale: string, wavelengthDependentAbsorption: boolean): PermalinkPassthrough {
+  const passthrough: PermalinkPassthrough = { locale, initialScreen: LAB_SCREEN_NUMBER };
   if (QueryStringMachine.containsKey("screens")) {
     const screens = getGlobal("phet.chipper.queryParameters.screens");
-    if (Array.isArray(screens)) {
-      const joined = screens.map((screen: unknown) => String(screen)).join(",");
-      if (joined.length > 0) {
-        passthrough.screens = joined;
-      }
-    } else if (typeof screens === "string" && screens.length > 0) {
-      passthrough.screens = screens;
-    } else if (typeof screens === "number") {
-      passthrough.screens = String(screens);
+    // null when the supplied value was invalid and the sim fell back to all screens.
+    if (Array.isArray(screens) && screens.length > 0) {
+      passthrough.screens = screens.map((screen: unknown) => String(screen)).join(",");
     }
   }
-  if (QueryStringMachine.containsKey("initialScreen")) {
-    const initialScreen = getGlobal("phet.chipper.queryParameters.initialScreen");
-    if (typeof initialScreen === "number" || (typeof initialScreen === "string" && initialScreen.length > 0)) {
-      passthrough.initialScreen = String(initialScreen);
-    }
-  }
-  if (QueryStringMachine.containsKey("wavelengthDependentAbsorption")) {
-    passthrough.wavelengthDependentAbsorption = lightPropagationQueryParameters.wavelengthDependentAbsorption;
+  if (wavelengthDependentAbsorption) {
+    passthrough.wavelengthDependentAbsorption = true;
   }
   return passthrough;
 }

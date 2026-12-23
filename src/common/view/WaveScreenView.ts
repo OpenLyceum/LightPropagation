@@ -32,6 +32,7 @@ import {
   FLAT_RESET_ALL_BUTTON_OPTIONS,
   LIGHT_SURFACE_TEXT_FILL,
 } from "../LightPropagationButtonOptions.js";
+import type { EMWave } from "../model/EMWave.js";
 import type { PolarizationType } from "../model/PolarizationType.js";
 import type { WaveSceneModel } from "../model/WaveSceneModel.js";
 import { CONTROL_FONT } from "./LightPropagationControlOptions.js";
@@ -128,25 +129,34 @@ export class WaveScreenView extends ScreenView {
     this.addChild(this.resetAllButton);
 
     const commonA11y = StringManager.getInstance().getCommonA11yStrings();
-    const polarizationUtterance = new Utterance();
     const polarizationDescriptionMap: Record<PolarizationType, TReadOnlyProperty<string>> = {
       vertical: commonA11y.polarizationDescription.verticalStringProperty,
       horizontal: commonA11y.polarizationDescription.horizontalStringProperty,
       leftCircular: commonA11y.polarizationDescription.leftCircularStringProperty,
       rightCircular: commonA11y.polarizationDescription.rightCircularStringProperty,
     };
-    const announcePolarization = (polarization: PolarizationType): void => {
-      polarizationUtterance.alert = StringUtils.fillIn(
-        commonA11y.responses.wavePolarizationPatternStringProperty.value,
-        { polarization: polarizationDescriptionMap[polarization].value },
-      );
-      this.addAccessibleContextResponse(polarizationUtterance);
+    // Announces a user's change to a visible wave, naming the wave. Bulk state
+    // changes (Lab presets) are described once by the screen that applies them.
+    const announcePolarization = (wave: EMWave, patternProperty: TReadOnlyProperty<string>): void => {
+      const utterance = new Utterance();
+      wave.polarizationProperty.lazyLink((polarization) => {
+        if (model.scene.isApplyingState || !wave.enabledProperty.value) {
+          return;
+        }
+        utterance.alert = StringUtils.fillIn(patternProperty.value, {
+          polarization: polarizationDescriptionMap[polarization].value,
+        });
+        this.addAccessibleContextResponse(utterance);
+      });
     };
-    model.scene.wave1.polarizationProperty.lazyLink(announcePolarization);
-    model.scene.wave2.polarizationProperty.lazyLink(announcePolarization);
+    announcePolarization(model.scene.wave1, commonA11y.responses.wave1PolarizationPatternStringProperty);
+    announcePolarization(model.scene.wave2, commonA11y.responses.wave2PolarizationPatternStringProperty);
 
     const sumUtterance = new Utterance();
     model.scene.sumEnabledProperty.lazyLink((enabled) => {
+      if (model.scene.isApplyingState) {
+        return;
+      }
       sumUtterance.alert = enabled
         ? commonA11y.responses.sumShownStringProperty
         : commonA11y.responses.sumHiddenStringProperty;

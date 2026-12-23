@@ -111,6 +111,10 @@
         "leftCircular": "de polarización circular izquierda",
         "rightCircular": "de polarización circular derecha"
       },
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "sumStateShown": "La suma de las dos ondas se muestra.",
+      "sumStateHidden": "La suma de las dos ondas está oculta.",
       "motionPlaying": "en animación",
       "motionPaused": "en pausa",
       "responses": {
@@ -118,7 +122,8 @@
         "materialRemoved": "Material retirado de la trayectoria de la onda.",
         "sumShown": "Curva de superposición mostrada.",
         "sumHidden": "Curva de superposición oculta.",
-        "wavePolarizationPattern": "La onda es {{polarization}}.",
+        "wave1PolarizationPattern": "La onda 1 es {{polarization}}.",
+        "wave2PolarizationPattern": "La onda 2 es {{polarization}}.",
         "cameraViewChangedPattern": "Cámara ajustada a {{view}}."
       }
     },
@@ -137,11 +142,11 @@
     "polarization": {
       "screenSummary": {
         "playArea": "Una vista tridimensional de dos ondas electromagnéticas que viajan a lo largo de un eje horizontal compartido, mostradas como curvas animadas de sus campos eléctricos, junto con una curva de superposición opcional y un filtro polarizador opcional centrado en el eje.",
-        "controlArea": "Los controles fijan la polarización y la amplitud de cada onda, la longitud de onda compartida y la diferencia de fase entre las ondas. Una sección de polarizador inserta un filtro dicroico y fija cuánto absorbe cada onda. Los botones de vista cambian el ángulo de la cámara, un control de tiempo reproduce, pausa o avanza la animación, y un botón Restablecer todo restaura el estado inicial.",
+        "controlArea": "Los controles fijan la polarización y la amplitud de cada onda, la longitud de onda compartida y la diferencia de fase entre las ondas. Una sección de polarizador inserta un filtro dicroico y fija cuánto absorbe las componentes vertical y horizontal del campo. Los botones de vista cambian el ángulo de la cámara, un control de tiempo reproduce, pausa o avanza la animación, y un botón Restablecer todo restaura el estado inicial.",
         "interactionHint": "Cambia la polarización o la amplitud de una onda, muestra la suma de las dos ondas o inserta el polarizador."
       },
-      "currentDetailsPattern": "La onda 1 es {{polarization1}} con amplitud {{amplitude1}} de 10, y la onda 2 es {{polarization2}} con amplitud {{amplitude2}} de 10; la diferencia de fase es de {{phase}} grados. El polarizador está {{polarizerState}}. La animación está {{motionState}}.",
-      "polarizerInserted": "insertado",
+      "currentDetailsPattern": "La onda 1 es {{polarization1}} con amplitud {{amplitude1}} de 10, y la onda 2 es {{polarization2}} con amplitud {{amplitude2}} de 10; la diferencia de fase es de {{phase}} grados y el número de longitud de onda compartido es {{wavelength}} de 8. {{sumState}} El polarizador está {{polarizerState}}. La animación está {{motionState}}.",
+      "polarizerInsertedPattern": "insertado, con coeficiente de extinción {{kappa1}} para la componente vertical y {{kappa2}} para la componente horizontal",
       "polarizerRemoved": "retirado",
       "waveView": {
         "accessibleName": "Vista 3D de las ondas",
@@ -172,10 +177,18 @@
         "controlArea": "Un menú de preajustes ofrece veinte fenómenos preparados. Los controles fijan la polarización, la amplitud, la longitud de onda, la fase y la dirección de cada onda, y la longitud y las constantes ópticas por onda del material. Las casillas de visualización alternan las curvas, los vectores de campo y el campo magnético. Los botones de vista cambian el ángulo de la cámara, un control de tiempo reproduce, pausa o avanza la animación, y un botón Restablecer todo restaura el estado inicial.",
         "interactionHint": "Elige un preajuste del menú Muéstrame, o crea tu propia configuración con los controles de onda y material."
       },
-      "currentDetailsPattern": "Onda 1: {{wave1State}}; onda 2: {{wave2State}}. El material está {{materialState}}. La animación está {{motionState}}.",
+      "currentDetailsPattern": "{{configuration}} La animación está {{motionState}}.",
+      "configurationPattern": "Onda 1: {{wave1State}}; onda 2: {{wave2State}}. {{sumState}} El material está {{materialState}}.",
+      "wave1OnPattern": "{{polarization}}, con amplitud {{amplitude}} de 10 y número de longitud de onda {{wavelength}} de 8, viaja {{direction}}",
+      "wave2OnPattern": "{{polarization}}, con amplitud {{amplitude}} de 10, número de longitud de onda {{wavelength}} de 8 y diferencia de fase de {{phase}} grados, viaja {{direction}}",
       "waveOff": "apagada",
-      "materialInserted": "insertado",
+      "directionForward": "hacia adelante",
+      "directionReversed": "en sentido inverso",
+      "materialInsertedPattern": "insertado, con longitud {{length}}; la onda 1 tiene índice de refracción {{n1}} y coeficiente de extinción {{kappa1}}, y la onda 2 tiene índice de refracción {{n2}} y coeficiente de extinción {{kappa2}}",
       "materialRemoved": "retirado",
+      "responses": {
+        "presetAppliedPattern": "Preajuste aplicado. {{configuration}}"
+      },
       "waveView": {
         "accessibleName": "Vista 3D de las ondas",
         "accessibleHelpText": "Gira la vista con las teclas de flecha; acerca o aleja con más y menos."

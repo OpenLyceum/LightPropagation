@@ -3,8 +3,9 @@
  *
  * The accessible screen summary for the Polarization screen. The
  * current-details paragraph is a live PatternStringProperty over both waves'
- * polarization and amplitude, the phase difference, whether the polarizer is
- * inserted, and the play state.
+ * polarization and amplitude, the phase difference, the shared wavelength,
+ * the sum, the polarizer's extinction coefficients while it is inserted, and
+ * the play state.
  */
 import { PatternStringProperty } from "scenerystack/axon";
 import { ScreenSummaryContent } from "scenerystack/sim";
@@ -12,6 +13,7 @@ import {
   booleanPhraseProperty,
   motionStatePhraseProperty,
   polarizationPhraseProperty,
+  sumStateProperty,
 } from "../../common/view/summaryPhrases.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { PolarizationModel } from "../model/PolarizationModel.js";
@@ -27,9 +29,14 @@ export class PolarizationScreenSummaryContent extends ScreenSummaryContent {
       polarization2: polarizationPhraseProperty(scene.wave2.polarizationProperty),
       amplitude2: scene.wave2.amplitudeProperty,
       phase: scene.wave2.phaseDegreesProperty,
+      wavelength: scene.wave1.wavelengthNumberProperty,
+      sumState: sumStateProperty(scene.sumEnabledProperty),
       polarizerState: booleanPhraseProperty(
         scene.material.enabledProperty,
-        a11y.polarizerInsertedStringProperty,
+        new PatternStringProperty(a11y.polarizerInsertedPatternStringProperty, {
+          kappa1: scene.material.kappa1Property,
+          kappa2: scene.material.kappa2Property,
+        }),
         a11y.polarizerRemovedStringProperty,
       ),
       motionState: motionStatePhraseProperty(scene.timer.isPlayingProperty),

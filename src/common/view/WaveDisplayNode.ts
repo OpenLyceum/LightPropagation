@@ -19,7 +19,8 @@
  * Interaction: pointer drag orbits, mouse wheel zooms, and the node itself is
  * a focusable div where arrow keys orbit and plus/minus zoom.
  *
- * If WebGL is unavailable, shows a localized warning instead (and
+ * If WebGL is unavailable, shows a localized warning instead, also as an
+ * accessible paragraph, and is not focusable (and
  * `stage.threeRenderer === null` after a failed renderer creation degrades to
  * an empty-but-stable node). Context loss is surfaced through
  * `contextLostEmitter`/`contextRestoredEmitter` for the ScreenView's dialog.
@@ -32,7 +33,7 @@ import { Vector2 } from "scenerystack/dot";
 import { THREE, ThreeIsometricNode, ThreeUtils } from "scenerystack/mobius";
 import type { Color, ProfileColorProperty } from "scenerystack/scenery";
 import { KeyboardListener, Node, RichDragListener, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
+import { AccessibleDraggableOptions, PhetFont } from "scenerystack/scenery-phet";
 import LightPropagationColors from "../../LightPropagationColors.js";
 import {
   CAMERA_FOV_DEGREES,
@@ -46,12 +47,6 @@ import type { WaveSceneModel } from "../model/WaveSceneModel.js";
 import { applyThreeCompatibilityShims } from "./threeCompat.js";
 import type { WaveSceneCamera } from "./WaveSceneCamera.js";
 import { WaveViewHotkeyData } from "./WaveViewHotkeyData.js";
-
-/** Radians of orbit per pixel of drag. */
-const ORBIT_SPEED = 0.005;
-
-/** Zoom factor for one wheel notch / key press. */
-const KEYBOARD_ZOOM_FACTOR = 1.1;
 
 /** Arrows shorter than this (axis units) are hidden instead of degenerate. */
 const MIN_ARROW_LENGTH = 0.05;
@@ -81,7 +76,7 @@ function createLinkedLineMaterial(colorProperty: ProfileColorProperty, opacity =
   return material;
 }
 
-/** A polyline whose 289 vertices are refreshed each frame from a FieldSampler buffer. */
+/** A polyline whose vertices are refreshed each frame from a FieldSampler buffer. */
 class DynamicCurve {
   public readonly line: THREE.Line;
   private readonly positions: Float32Array;
@@ -184,12 +179,7 @@ export class WaveDisplayNode extends Node {
     layoutBounds: Bounds2,
     providedOptions: WaveDisplayNodeOptions,
   ) {
-    super({
-      tagName: "div",
-      focusable: true,
-      accessibleName: providedOptions.accessibleName ?? null,
-      accessibleHelpText: providedOptions.accessibleHelpText ?? null,
-    });
+    super();
 
     this.model = model;
     this.camera = camera;
@@ -198,6 +188,8 @@ export class WaveDisplayNode extends Node {
     this.supportsWebGL = ThreeUtils.isWebGLEnabled();
 
     if (!this.supportsWebGL) {
+      // Nothing to rotate or zoom: the view stays out of the tab order and
+      // offers no keyboard instructions, only the warning.
       this.rendering = null;
       this.addChild(
         new Text(providedOptions.webglWarningStringProperty, {
@@ -205,10 +197,18 @@ export class WaveDisplayNode extends Node {
           fill: LightPropagationColors.textColorProperty,
           maxWidth: 0.8 * layoutBounds.width,
           center: layoutBounds.center,
+          accessibleParagraph: providedOptions.webglWarningStringProperty,
         }),
       );
       return;
     }
+
+    // The application role makes screen readers pass the arrow keys through.
+    this.mutate({
+      ...AccessibleDraggableOptions,
+      accessibleName: providedOptions.accessibleName ?? null,
+      accessibleHelpText: providedOptions.accessibleHelpText ?? null,
+    });
 
     this.sceneNode = new ThreeIsometricNode(layoutBounds, {
       fov: CAMERA_FOV_DEGREES,
@@ -359,7 +359,7 @@ export class WaveDisplayNode extends Node {
         drag: (event) => {
           const point = event.pointer.point;
           if (lastPoint) {
-            this.camera.orbit(-(point.x - lastPoint.x) * ORBIT_SPEED, (point.y - lastPoint.y) * ORBIT_SPEED);
+            this.camera.orbitByDrag(point.x - lastPoint.x, point.y - lastPoint.y);
           }
           lastPoint = point.copy();
         },
@@ -371,7 +371,7 @@ export class WaveDisplayNode extends Node {
         dragSpeed: 100,
         shiftDragSpeed: 40,
         drag: (_event, listener) => {
-          this.camera.orbit(-listener.modelDelta.x * ORBIT_SPEED, listener.modelDelta.y * ORBIT_SPEED);
+          this.camera.orbitByDrag(listener.modelDelta.x, listener.modelDelta.y);
         },
       },
     });
@@ -398,9 +398,9 @@ export class WaveDisplayNode extends Node {
         fireOnHold: true,
         fire: (_event, keysPressed) => {
           if (keysPressed === "minus") {
-            this.camera.zoomBy(KEYBOARD_ZOOM_FACTOR);
+            this.camera.zoomOut();
           } else {
-            this.camera.zoomBy(1 / KEYBOARD_ZOOM_FACTOR);
+            this.camera.zoomIn();
           }
         },
       }),

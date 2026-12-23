@@ -144,6 +144,31 @@ describe("queryStringFromState", () => {
     expect(params.get("sum")).toBe("true");
   });
 
+  it("a copied link carries the session's current settings and opens the Lab", async () => {
+    const originalURL = window.location.href;
+    try {
+      // The session started on Intro, in English, with Beer–Lambert absorption on.
+      window.history.replaceState(null, "", "?initialScreen=1&locale=en&wavelengthDependentAbsorption=true");
+      const { getPermalinkPassthrough } = await import("../src/preferences/lightPropagationQueryParameters.js");
+      const link = (locale: string, wavelengthDependentAbsorption: boolean): URLSearchParams =>
+        new URLSearchParams(
+          permalinkQueryString(
+            getPermalinkPassthrough(locale, wavelengthDependentAbsorption),
+            getLabPresetState("absorption"),
+          ),
+        );
+
+      const turnedOff = link("fr", false);
+      expect(turnedOff.get("initialScreen")).toBe("4");
+      expect(turnedOff.get("locale")).toBe("fr");
+      expect(turnedOff.get("wavelengthDependentAbsorption")).toBeNull(); // off is the default
+      expect(turnedOff.get("kappa1")).toBe("0.25");
+      expect(link("en", true).get("wavelengthDependentAbsorption")).toBe("true");
+    } finally {
+      window.history.replaceState(null, "", originalURL);
+    }
+  });
+
   it("permalinkQueryString of the default state with no passthrough is empty", () => {
     expect(permalinkQueryString({}, defaultWaveSceneState())).toBe("");
   });

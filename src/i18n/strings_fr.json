@@ -111,6 +111,10 @@
         "leftCircular": "à polarisation circulaire gauche",
         "rightCircular": "à polarisation circulaire droite"
       },
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
+      "sumStateShown": "La somme des deux ondes est affichée.",
+      "sumStateHidden": "La somme des deux ondes est masquée.",
       "motionPlaying": "en cours d'animation",
       "motionPaused": "en pause",
       "responses": {
@@ -118,7 +122,8 @@
         "materialRemoved": "Matériau retiré du trajet de l'onde.",
         "sumShown": "Courbe de superposition affichée.",
         "sumHidden": "Courbe de superposition masquée.",
-        "wavePolarizationPattern": "L'onde est {{polarization}}.",
+        "wave1PolarizationPattern": "L'onde 1 est {{polarization}}.",
+        "wave2PolarizationPattern": "L'onde 2 est {{polarization}}.",
         "cameraViewChangedPattern": "Caméra réglée sur {{view}}."
       }
     },
@@ -137,11 +142,11 @@
     "polarization": {
       "screenSummary": {
         "playArea": "Une vue en trois dimensions de deux ondes électromagnétiques se propageant le long d'un axe horizontal commun, représentées par les courbes animées de leurs champs électriques, avec une courbe de superposition optionnelle et un filtre polarisant optionnel centré sur l'axe.",
-        "controlArea": "Les commandes règlent la polarisation et l'amplitude de chaque onde, la longueur d'onde commune et le déphasage entre les ondes. Une section polariseur insère un filtre dichroïque et règle son absorption pour chaque onde. Des boutons de vue changent l'angle de la caméra, une commande temporelle lance, met en pause ou avance l'animation, et un bouton Tout réinitialiser restaure l'état initial.",
+        "controlArea": "Les commandes règlent la polarisation et l'amplitude de chaque onde, la longueur d'onde commune et le déphasage entre les ondes. Une section polariseur insère un filtre dichroïque et règle son absorption des composantes verticale et horizontale du champ. Des boutons de vue changent l'angle de la caméra, une commande temporelle lance, met en pause ou avance l'animation, et un bouton Tout réinitialiser restaure l'état initial.",
         "interactionHint": "Modifiez la polarisation ou l'amplitude d'une onde, affichez la somme des deux ondes ou insérez le polariseur."
       },
-      "currentDetailsPattern": "L'onde 1 est {{polarization1}} avec une amplitude de {{amplitude1}} sur 10, et l'onde 2 est {{polarization2}} avec une amplitude de {{amplitude2}} sur 10 ; le déphasage est de {{phase}} degrés. Le polariseur est {{polarizerState}}. L'animation est {{motionState}}.",
-      "polarizerInserted": "inséré",
+      "currentDetailsPattern": "L'onde 1 est {{polarization1}} avec une amplitude de {{amplitude1}} sur 10, et l'onde 2 est {{polarization2}} avec une amplitude de {{amplitude2}} sur 10 ; le déphasage est de {{phase}} degrés et le nombre de longueur d'onde commun est {{wavelength}} sur 8. {{sumState}} Le polariseur est {{polarizerState}}. L'animation est {{motionState}}.",
+      "polarizerInsertedPattern": "inséré, avec un coefficient d'extinction de {{kappa1}} pour la composante verticale et de {{kappa2}} pour la composante horizontale",
       "polarizerRemoved": "retiré",
       "waveView": {
         "accessibleName": "Vue 3D des ondes",
@@ -172,10 +177,18 @@
         "controlArea": "Un menu de préréglages propose vingt phénomènes prêts à l'emploi. Les commandes règlent la polarisation, l'amplitude, la longueur d'onde, la phase et la direction de chaque onde, ainsi que la longueur et les constantes optiques par onde du matériau. Des cases d'affichage activent les courbes, les vecteurs de champ et le champ magnétique. Des boutons de vue changent l'angle de la caméra, une commande temporelle lance, met en pause ou avance l'animation, et un bouton Tout réinitialiser restaure l'état initial.",
         "interactionHint": "Choisissez un préréglage dans le menu Montrez-moi, ou composez votre propre configuration avec les commandes des ondes et du matériau."
       },
-      "currentDetailsPattern": "L'onde 1 est {{wave1State}}, et l'onde 2 est {{wave2State}}. Le matériau est {{materialState}}. L'animation est {{motionState}}.",
+      "currentDetailsPattern": "{{configuration}} L'animation est {{motionState}}.",
+      "configurationPattern": "L'onde 1 est {{wave1State}}, et l'onde 2 est {{wave2State}}. {{sumState}} Le matériau est {{materialState}}.",
+      "wave1OnPattern": "{{polarization}} avec une amplitude de {{amplitude}} sur 10 et un nombre de longueur d'onde de {{wavelength}} sur 8, et se propage {{direction}}",
+      "wave2OnPattern": "{{polarization}} avec une amplitude de {{amplitude}} sur 10, un nombre de longueur d'onde de {{wavelength}} sur 8 et un déphasage de {{phase}} degrés, et se propage {{direction}}",
       "waveOff": "désactivée",
-      "materialInserted": "inséré",
+      "directionForward": "vers l'avant",
+      "directionReversed": "en sens inverse",
+      "materialInsertedPattern": "inséré, avec une longueur de {{length}} ; l'onde 1 a un indice de réfraction de {{n1}} et un coefficient d'extinction de {{kappa1}}, et l'onde 2 un indice de réfraction de {{n2}} et un coefficient d'extinction de {{kappa2}}",
       "materialRemoved": "retiré",
+      "responses": {
+        "presetAppliedPattern": "Préréglage appliqué. {{configuration}}"
+      },
       "waveView": {
         "accessibleName": "Vue 3D des ondes",
         "accessibleHelpText": "Faites pivoter la vue avec les touches fléchées ; zoomez avec plus et moins."

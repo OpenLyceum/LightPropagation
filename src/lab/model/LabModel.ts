@@ -9,7 +9,7 @@
  * scene state Property flips the selector to "custom" (the writes performed
  * by applyState/reset themselves are guarded out via scene.isApplyingState).
  */
-import { StringUnionProperty } from "scenerystack/axon";
+import { StringUnionProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import type { TModel } from "scenerystack/joist";
 import { getLabPresetState, type LabPresetSelection, LabPresetSelectionValues } from "../../common/model/LabPresets.js";
 import { WaveSceneModel } from "../../common/model/WaveSceneModel.js";
@@ -29,9 +29,13 @@ export class LabModel implements TModel {
 
   public readonly presetProperty: StringUnionProperty<LabPresetSelection>;
 
+  /** The live "Wavelength-dependent absorption" preference, which the copied link must carry. */
+  public readonly wavelengthDependentAbsorptionProperty: TReadOnlyProperty<boolean>;
+
   public constructor(preferences: LightPropagationPreferencesModel, initial?: LabInitialState) {
+    this.wavelengthDependentAbsorptionProperty = preferences.wavelengthDependentAbsorptionProperty;
     this.scene = new WaveSceneModel(initial?.state, {
-      wavelengthDependentAbsorptionProperty: preferences.wavelengthDependentAbsorptionProperty,
+      wavelengthDependentAbsorptionProperty: this.wavelengthDependentAbsorptionProperty,
     });
     this.presetProperty = new StringUnionProperty<LabPresetSelection>(initial?.selection ?? "vertical", {
       validValues: LabPresetSelectionValues,

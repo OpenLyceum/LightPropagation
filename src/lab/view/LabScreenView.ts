@@ -10,10 +10,13 @@
  */
 
 import { BooleanProperty, stepTimer, type TimerListener } from "scenerystack/axon";
+import { localeProperty } from "scenerystack/joist";
 import { combineOptions, type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Text, VBox } from "scenerystack/scenery";
 import type { ScreenViewOptions } from "scenerystack/sim";
 import { RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
   LIGHT_SURFACE_TEXT_FILL,
@@ -37,7 +40,7 @@ import { SCREEN_VIEW_MARGIN } from "../../LightPropagationConstants.js";
 import { getPermalinkPassthrough } from "../../preferences/lightPropagationQueryParameters.js";
 import type { LabModel } from "../model/LabModel.js";
 import { LabPresetComboBox } from "./LabPresetComboBox.js";
-import { LabScreenSummaryContent } from "./LabScreenSummaryContent.js";
+import { LabScreenSummaryContent, labConfigurationProperty } from "./LabScreenSummaryContent.js";
 
 export class LabScreenView extends WaveScreenView {
   public constructor(model: LabModel, providedOptions?: ScreenViewOptions) {
@@ -45,6 +48,8 @@ export class LabScreenView extends WaveScreenView {
     const a11y = strings.getLabA11yStrings();
     const controls = strings.getControlsStrings();
     const presets = strings.getPresetsStrings();
+
+    const configurationProperty = labConfigurationProperty(model.scene);
 
     const options = combineOptions<WaveScreenViewOptions>(
       {
@@ -55,7 +60,7 @@ export class LabScreenView extends WaveScreenView {
       },
       optionize<ScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
         {
-          screenSummaryContent: new LabScreenSummaryContent(model),
+          screenSummaryContent: new LabScreenSummaryContent(model, configurationProperty),
         },
         providedOptions,
       ),
@@ -64,6 +69,18 @@ export class LabScreenView extends WaveScreenView {
     super(model, options);
 
     const scene = model.scene;
+
+    // One description of the result, in place of a message per changed setting.
+    // The model's own listener ran first, so the preset is already applied.
+    const presetUtterance = new Utterance();
+    model.presetProperty.lazyLink((preset) => {
+      if (preset !== "custom") {
+        presetUtterance.alert = StringUtils.fillIn(a11y.responses.presetAppliedPatternStringProperty.value, {
+          configuration: configurationProperty.value,
+        });
+        this.addAccessibleContextResponse(presetUtterance);
+      }
+    });
 
     const presetComboBox = new LabPresetComboBox(model, this);
     const presetControl = new VBox({
@@ -144,10 +161,14 @@ export class LabScreenView extends WaveScreenView {
       ),
       baseColor: LightPropagationColors.controlSurfaceColorProperty,
       listener: () => {
-        // Locale, screen selection, and the absorption preference come from the
-        // parsed query schema so the link reproduces the session without reading
-        // the address bar. Lab state is serialized from the scene.
-        const query = permalinkQueryString(getPermalinkPassthrough(), scene.getState());
+        // Everything is read at click time (language and absorption law from
+        // their live Properties, Lab state from the scene), so the link
+        // reproduces the current session rather than the startup one.
+        const passthrough = getPermalinkPassthrough(
+          localeProperty.value,
+          model.wavelengthDependentAbsorptionProperty.value,
+        );
+        const query = permalinkQueryString(passthrough, scene.getState());
         const url = `${window.location.origin}${window.location.pathname}${query ? `?${query}` : ""}`;
         if (navigator.clipboard) {
           navigator.clipboard.writeText(url).then(showLinkCopied, () => {

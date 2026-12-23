@@ -111,6 +111,10 @@
         "leftCircular": "left circularly polarized",
         "rightCircular": "right circularly polarized"
       },
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "sumStateShown": "The sum of the two waves is shown.",
+      "sumStateHidden": "The sum of the two waves is hidden.",
       "motionPlaying": "animating",
       "motionPaused": "paused",
       "responses": {
@@ -118,7 +122,8 @@
         "materialRemoved": "Material removed from the wave path.",
         "sumShown": "Superposition sum curve shown.",
         "sumHidden": "Superposition sum curve hidden.",
-        "wavePolarizationPattern": "Wave is {{polarization}}.",
+        "wave1PolarizationPattern": "Wave 1 is {{polarization}}.",
+        "wave2PolarizationPattern": "Wave 2 is {{polarization}}.",
         "cameraViewChangedPattern": "Camera switched to {{view}}."
       }
     },
@@ -137,11 +142,11 @@
     "polarization": {
       "screenSummary": {
         "playArea": "A three-dimensional view of two electromagnetic waves traveling along a shared horizontal axis, shown as animated curves of their electric fields, plus an optional superposition curve and an optional polarizing filter centered on the axis.",
-        "controlArea": "Controls set each wave's polarization and amplitude, the shared wavelength, and the phase difference between the waves. A polarizer section inserts a dichroic filter and sets how strongly it absorbs each wave. View buttons change the camera angle, a time control plays, pauses, or steps the animation, and a Reset All button restores the starting state.",
+        "controlArea": "Controls set each wave's polarization and amplitude, the shared wavelength, and the phase difference between the waves. A polarizer section inserts a dichroic filter and sets how strongly it absorbs the vertical and horizontal field components. View buttons change the camera angle, a time control plays, pauses, or steps the animation, and a Reset All button restores the starting state.",
         "interactionHint": "Change a wave's polarization or amplitude, show the sum of the two waves, or insert the polarizer."
       },
-      "currentDetailsPattern": "Wave 1 is {{polarization1}} with amplitude {{amplitude1}} of 10, and wave 2 is {{polarization2}} with amplitude {{amplitude2}} of 10; the phase difference is {{phase}} degrees. The polarizer is {{polarizerState}}. The animation is {{motionState}}.",
-      "polarizerInserted": "inserted",
+      "currentDetailsPattern": "Wave 1 is {{polarization1}} with amplitude {{amplitude1}} of 10, and wave 2 is {{polarization2}} with amplitude {{amplitude2}} of 10; the phase difference is {{phase}} degrees and the shared wavelength number is {{wavelength}} of 8. {{sumState}} The polarizer is {{polarizerState}}. The animation is {{motionState}}.",
+      "polarizerInsertedPattern": "inserted, with extinction coefficient {{kappa1}} for the vertical component and {{kappa2}} for the horizontal component",
       "polarizerRemoved": "removed",
       "waveView": {
         "accessibleName": "3D wave view",
@@ -172,10 +177,18 @@
         "controlArea": "A preset menu offers twenty ready-made phenomena. Controls set each wave's polarization, amplitude, wavelength, phase, and direction, and the material's length and per-wave optical constants. Display checkboxes toggle the curves, field vectors, and magnetic field. View buttons change the camera angle, a time control plays, pauses, or steps the animation, and a Reset All button restores the starting state.",
         "interactionHint": "Pick a preset from the Show me menu, or build your own configuration with the wave and material controls."
       },
-      "currentDetailsPattern": "Wave 1 is {{wave1State}}, and wave 2 is {{wave2State}}. The material is {{materialState}}. The animation is {{motionState}}.",
+      "currentDetailsPattern": "{{configuration}} The animation is {{motionState}}.",
+      "configurationPattern": "Wave 1 is {{wave1State}}, and wave 2 is {{wave2State}}. {{sumState}} The material is {{materialState}}.",
+      "wave1OnPattern": "{{polarization}} with amplitude {{amplitude}} of 10 and wavelength number {{wavelength}} of 8, traveling {{direction}}",
+      "wave2OnPattern": "{{polarization}} with amplitude {{amplitude}} of 10, wavelength number {{wavelength}} of 8, and a phase difference of {{phase}} degrees, traveling {{direction}}",
       "waveOff": "off",
-      "materialInserted": "inserted",
+      "directionForward": "forward",
+      "directionReversed": "in reverse",
+      "materialInsertedPattern": "inserted, with length {{length}}; wave 1 has refractive index {{n1}} and extinction coefficient {{kappa1}}, and wave 2 has refractive index {{n2}} and extinction coefficient {{kappa2}}",
       "materialRemoved": "removed",
+      "responses": {
+        "presetAppliedPattern": "Preset applied. {{configuration}}"
+      },
       "waveView": {
         "accessibleName": "3D wave view",
         "accessibleHelpText": "Rotate the view with the arrow keys; zoom with plus and minus."
