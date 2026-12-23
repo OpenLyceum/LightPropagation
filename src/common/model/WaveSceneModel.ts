@@ -13,12 +13,12 @@
 
 import { BooleanProperty, DerivedProperty, EnumerationProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { TimeSpeed } from "scenerystack/scenery-phet";
-import { TIME_SCALE, WAVE_SAMPLE_STEP } from "../../LightPropagationConstants.js";
+import { FRAME_TIME_STEP, TIME_SCALE } from "../../LightPropagationConstants.js";
 import { TimeModel } from "../TimeModel.js";
 import { EMWave } from "./EMWave.js";
 import { FieldSampler, type SampledWave } from "./FieldSampler.js";
 import { OpticalMaterial } from "./OpticalMaterial.js";
-import type { MaterialSnapshot } from "./WaveEquations.js";
+import type { AxisExtinction, MaterialSnapshot } from "./WaveEquations.js";
 import {
   clampWaveSceneState,
   mergeWaveSceneState,
@@ -26,10 +26,11 @@ import {
   type WaveSceneState,
 } from "./WaveSceneState.js";
 
+/** Selectable playback speeds, in display order, and their clock multipliers. */
 const SPEED_MULTIPLIERS = new Map<TimeSpeed, number>([
-  [TimeSpeed.SLOW, 0.25],
-  [TimeSpeed.NORMAL, 1],
   [TimeSpeed.FAST, 2],
+  [TimeSpeed.NORMAL, 1],
+  [TimeSpeed.SLOW, 0.25],
 ]);
 
 export type WaveSceneDisplayOptions = {
@@ -44,6 +45,14 @@ export type WaveSceneDisplayOptions = {
    * (e.g. in unit tests and on screens without absorption) means EMANIM parity.
    */
   wavelengthDependentAbsorptionProperty?: TReadOnlyProperty<boolean>;
+  /**
+   * What the material's two extinction coefficients act on:
+   *   - "waves" (default): κ₁ absorbs wave 1 and κ₂ absorbs wave 2, whatever
+   *     their polarizations (EMANIM's model, used by the Lab);
+   *   - "axes": κ₁ absorbs the vertical and κ₂ the horizontal field component
+   *     of both waves, as a real linear polarizer does.
+   */
+  extinctionActsOn?: "waves" | "axes";
 };
 
 export class WaveSceneModel {
@@ -51,6 +60,9 @@ export class WaveSceneModel {
   public readonly timer = new TimeModel({ initiallyPlaying: true, units: null });
 
   public readonly timeSpeedProperty = new EnumerationProperty(TimeSpeed.NORMAL);
+
+  /** Selectable speeds in display order, for the time control. */
+  public readonly timeSpeeds: readonly TimeSpeed[] = [...SPEED_MULTIPLIERS.keys()];
 
   public readonly wave1: EMWave;
   public readonly wave2: EMWave;
@@ -87,6 +99,7 @@ export class WaveSceneModel {
   private readonly wave1Snapshot: SampledWave;
   private readonly wave2Snapshot: SampledWave;
   private readonly materialSnapshot: MaterialSnapshot;
+  private readonly axisExtinction: AxisExtinction = { vertical: 0, horizontal: 0 };
 
   private readonly wavelengthDependentAbsorptionProperty: TReadOnlyProperty<boolean> | undefined;
 
@@ -123,6 +136,9 @@ export class WaveSceneModel {
     this.wave1Snapshot = this.createSnapshot(this.wave1);
     this.wave2Snapshot = this.createSnapshot(this.wave2);
     this.materialSnapshot = { enabled: false, halfLength: 0, wavelengthDependentAbsorption: false };
+    if (displayOptions?.extinctionActsOn === "axes") {
+      this.materialSnapshot.axisExtinction = this.axisExtinction;
+    }
 
     // Never unlinked: this class has no dispose() (screen models live for the
     // sim's lifetime), so a scene constructed with an injected preference
@@ -204,7 +220,7 @@ export class WaveSceneModel {
 
   /** Advances time by one EMANIM frame (π/18 axis units), even while paused. */
   public stepFrame(): void {
-    this.timer.timeProperty.value += WAVE_SAMPLE_STEP;
+    this.timer.timeProperty.value += FRAME_TIME_STEP;
     this.sampleNow();
   }
 
@@ -222,6 +238,8 @@ export class WaveSceneModel {
       this.material.n2Property.value,
       this.material.kappa2Property.value,
     );
+    this.axisExtinction.vertical = this.material.kappa1Property.value;
+    this.axisExtinction.horizontal = this.material.kappa2Property.value;
     this.materialSnapshot.enabled = this.material.enabledProperty.value;
     this.materialSnapshot.halfLength = this.material.length / 2;
     this.materialSnapshot.wavelengthDependentAbsorption = this.wavelengthDependentAbsorptionProperty?.value ?? false;

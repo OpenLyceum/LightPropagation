@@ -13,7 +13,7 @@
  */
 
 import { PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
-import { roundSymmetric } from "scenerystack/dot";
+import { roundSymmetric, roundToInterval } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { type Node, type ProfileColorProperty, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, PhetFont } from "scenerystack/scenery-phet";
@@ -42,6 +42,9 @@ type MaterialControlNodeSelfOptions = {
   /** Per-wave subtitle labels (default: "Wave 1" / "Wave 2"). */
   wave1LabelProperty?: TReadOnlyProperty<string>;
   wave2LabelProperty?: TReadOnlyProperty<string>;
+  /** Subtitle colors (default: the wave colors, tying each row to its curve). */
+  wave1LabelColorProperty?: ProfileColorProperty;
+  wave2LabelColorProperty?: ProfileColorProperty;
   showRefractiveIndex?: boolean;
   showExtinction?: boolean;
   showSameAsWave1?: boolean;
@@ -60,6 +63,8 @@ export class MaterialControlNode extends VBox {
         titleStringProperty: controls.material.titleStringProperty,
         wave1LabelProperty: controls.wave1StringProperty,
         wave2LabelProperty: controls.wave2StringProperty,
+        wave1LabelColorProperty: LightPropagationColors.wave1ColorProperty,
+        wave2LabelColorProperty: LightPropagationColors.wave2ColorProperty,
         showRefractiveIndex: true,
         showExtinction: true,
         showSameAsWave1: false,
@@ -111,7 +116,7 @@ export class MaterialControlNode extends VBox {
     children.push(lengthControl);
     interactiveNodes.push(lengthControl);
 
-    // Per-wave n/κ rows, each group headed by a wave-colored subtitle.
+    // Per-wave n/κ rows, each group headed by a colored subtitle.
     const waveRows: Array<{
       labelProperty: TReadOnlyProperty<string>;
       colorProperty: ProfileColorProperty;
@@ -120,20 +125,22 @@ export class MaterialControlNode extends VBox {
     }> = [
       {
         labelProperty: options.wave1LabelProperty,
-        colorProperty: LightPropagationColors.wave1ColorProperty,
+        colorProperty: options.wave1LabelColorProperty,
         nProperty: material.n1Property,
         kappaProperty: material.kappa1Property,
       },
       {
         labelProperty: options.wave2LabelProperty,
-        colorProperty: LightPropagationColors.wave2ColorProperty,
+        colorProperty: options.wave2LabelColorProperty,
         nProperty: material.n2Property,
         kappaProperty: material.kappa2Property,
       },
     ];
 
-    // Snaps to the shared 0.05 step without accumulating float drift.
-    const constrainIndexValue = (value: number): number => roundSymmetric(value / INDEX_STEP) * INDEX_STEP;
+    // Snaps to the shared 0.05 step. roundToInterval also drops the float
+    // residue (1.15, not 1.1500000000000001), so a value set with the slider
+    // equals the same value set with the arrow buttons.
+    const constrainIndexValue = (value: number): number => roundToInterval(value, INDEX_STEP);
     const indexControlOptions = {
       ...SIM_NUMBER_CONTROL_OPTIONS,
       delta: INDEX_STEP,

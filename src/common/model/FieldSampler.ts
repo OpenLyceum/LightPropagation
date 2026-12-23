@@ -1,7 +1,7 @@
 /**
  * FieldSampler.ts
  *
- * Owns the static 289-point x-grid and the preallocated Float32Array buffers
+ * Owns the static x-grid (WAVE_SAMPLE_COUNT points) and the preallocated Float32Array buffers
  * that hold the sampled electric and magnetic fields of wave 1, wave 2 and
  * their sum. sample() refills the buffers each frame with zero allocation;
  * the 3D view copies them straight into three.js BufferAttributes.

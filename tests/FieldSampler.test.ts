@@ -8,7 +8,13 @@
 import { describe, expect, it } from "vitest";
 import { FieldSampler, type SampledWave } from "../src/common/model/FieldSampler.js";
 import type { MaterialSnapshot } from "../src/common/model/WaveEquations.js";
-import { WAVE_AXIS_HALF_LENGTH, WAVE_SAMPLE_COUNT } from "../src/LightPropagationConstants.js";
+import {
+  REFRACTIVE_INDEX_RANGE,
+  WAVE_AXIS_HALF_LENGTH,
+  WAVE_SAMPLE_COUNT,
+  WAVE_SAMPLE_STEP,
+  WAVELENGTH_NUMBER_RANGE,
+} from "../src/LightPropagationConstants.js";
 
 const VACUUM: MaterialSnapshot = { enabled: false, halfLength: 0 };
 
@@ -27,7 +33,7 @@ function makeWave(overrides: Partial<SampledWave> = {}): SampledWave {
 }
 
 describe("FieldSampler", () => {
-  it("allocates 289-point interleaved (y, z) buffers over x ∈ [−8π, 8π]", () => {
+  it("allocates interleaved (y, z) buffers over x ∈ [−8π, 8π]", () => {
     const sampler = new FieldSampler();
     expect(sampler.xGrid.length).toBe(WAVE_SAMPLE_COUNT);
     expect(sampler.xGrid[0]).toBeCloseTo(-WAVE_AXIS_HALF_LENGTH, 4);
@@ -42,6 +48,11 @@ describe("FieldSampler", () => {
     ]) {
       expect(buffer.length).toBe(2 * WAVE_SAMPLE_COUNT);
     }
+  });
+
+  it("samples the shortest wave in the densest material at least 16 times per wavelength", () => {
+    const shortestWavelength = (WAVELENGTH_NUMBER_RANGE.min * Math.PI) / 2 / REFRACTIVE_INDEX_RANGE.max;
+    expect(shortestWavelength / WAVE_SAMPLE_STEP).toBeGreaterThanOrEqual(16);
   });
 
   it("sum buffers are the componentwise sum of the two waves", () => {
@@ -68,9 +79,9 @@ describe("FieldSampler", () => {
     const forward = makeWave();
 
     // Sum e_y = A[sin(−x−t) + sin(x−t)] = −2A·cos(x)·sin(t).
-    // Node at x = π/2 (grid index 153), antinode at x = 0 (grid index 144).
-    const nodeIndex = 153;
-    const antinodeIndex = 144;
+    // Antinode at x = 0 (the middle of the grid), node at x = π/2.
+    const antinodeIndex = (WAVE_SAMPLE_COUNT - 1) / 2;
+    const nodeIndex = antinodeIndex + Math.round(Math.PI / 2 / WAVE_SAMPLE_STEP);
     expect(sampler.xGrid[nodeIndex]).toBeCloseTo(Math.PI / 2, 4);
     expect(sampler.xGrid[antinodeIndex]).toBeCloseTo(0, 4);
 

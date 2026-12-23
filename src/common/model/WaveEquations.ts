@@ -27,8 +27,10 @@
  * is replaced by ƛ, giving the physical Beer–Lambert form D = exp(−κ·Δx/ƛ)
  * where shorter wavelengths absorb more strongly; see doc/model.md.
  *
- * Transverse components use the EMANIM web app's sign conventions verbatim
- * (documented, not "fixed"): y is vertical, z is the other transverse axis.
+ * Transverse components use the EMANIM web app's sign conventions for forward
+ * waves: y is vertical, z is the other transverse axis. A reversed circular
+ * wave has its z component negated, so its handedness relative to the travel
+ * direction (and therefore its name) is unchanged by reversal.
  */
 
 import type { PolarizationType } from "./PolarizationType.js";
@@ -46,8 +48,16 @@ export type WaveSnapshot = {
   direction: 1 | -1;
   /** Refractive index n this wave sees inside the slab. */
   refractiveIndex: number;
-  /** Extinction coefficient κ this wave sees inside the slab. */
+  /** Extinction coefficient κ this wave sees inside the slab (unless the material has axis extinction). */
   extinction: number;
+};
+
+/** Extinction coefficients of a linear polarizer, along its fixed transverse axes. */
+export type AxisExtinction = {
+  /** κ for the vertical (y) field component of every wave. */
+  vertical: number;
+  /** κ for the horizontal (z) field component of every wave. */
+  horizontal: number;
 };
 
 /** The material slab, shared by both waves (per-wave n/κ live on the wave). */
@@ -60,6 +70,11 @@ export type MaterialSnapshot = {
    * EMANIM's fixed π (absent/false = EMANIM parity, the default).
    */
   wavelengthDependentAbsorption?: boolean;
+  /**
+   * When present, the slab absorbs by field component along fixed axes (a real
+   * linear polarizer), and each wave's own `extinction` is ignored.
+   */
+  axisExtinction?: AxisExtinction;
 };
 
 /**
@@ -79,6 +94,16 @@ export type FieldPair = {
 
 const HALF_PI = Math.PI / 2;
 
+/** Amplitude decay D at position x for extinction coefficient κ (see the region table above). */
+function decayAt(x: number, kappa: number, wave: WaveSnapshot, material: MaterialSnapshot): number {
+  if (!material.enabled) {
+    return 1;
+  }
+  const depth = Math.min(wave.direction * x + material.halfLength, 2 * material.halfLength);
+  const decayLength = material.wavelengthDependentAbsorption ? wave.reducedWavelength : Math.PI;
+  return depth > 0 ? Math.exp((-kappa * depth) / decayLength) : 1;
+}
+
 /**
  * Computes the phase Φ and amplitude decay D of a wave at position x, time t.
  * Writes into `out` to keep the per-frame sampling loop allocation-free.
@@ -95,31 +120,26 @@ export function phaseAndDecay(
   const omega = 1 / lambdaBar;
   const xi = wave.direction * x;
   const vacuumPhase = xi / lambdaBar - omega * t + wave.phaseRadians;
+  out.decay = decayAt(x, wave.extinction, wave, material);
 
   if (!material.enabled || material.halfLength <= 0) {
     out.phase = vacuumPhase;
-    out.decay = 1;
     return;
   }
 
   const xiIn = -material.halfLength;
   const xiOut = material.halfLength;
   const n = wave.refractiveIndex;
-  const kappa = wave.extinction;
   const length = 2 * material.halfLength;
-  const decayLength = material.wavelengthDependentAbsorption ? lambdaBar : Math.PI;
 
   if (xi < xiIn) {
     out.phase = vacuumPhase;
-    out.decay = 1;
   } else if (xi < xiOut) {
     const phiA = (xiIn * (1 - n)) / lambdaBar;
     out.phase = (n * xi) / lambdaBar - omega * t + wave.phaseRadians + phiA;
-    out.decay = Math.exp((-kappa * (xi - xiIn)) / decayLength);
   } else {
     const phiB = ((n - 1) * length) / lambdaBar;
     out.phase = vacuumPhase + phiB;
-    out.decay = Math.exp((-kappa * length) / decayLength);
   }
 }
 
@@ -128,11 +148,14 @@ const scratchPhaseDecay: PhaseDecay = { phase: 0, decay: 0 };
 
 /**
  * Computes the transverse electric-field components (e_y, e_z) of a wave at
- * position x, time t. EMANIM web-app sign conventions:
+ * position x, time t, with travel direction d = ±1:
  *   - vertical:       e_y =  A·D·sin Φ           e_z = 0
  *   - horizontal:     e_y = 0                    e_z = −A·D·sin Φ
- *   - left circular:  e_y =  A·D·sin(Φ − π/2)    e_z =  A·D·sin Φ
- *   - right circular: e_y =  A·D·sin(Φ + π/2)    e_z =  A·D·sin Φ
+ *   - left circular:  e_y =  A·D·sin(Φ − π/2)    e_z =  d·A·D·sin Φ
+ *   - right circular: e_y =  A·D·sin(Φ + π/2)    e_z =  d·A·D·sin Φ
+ * The factor d keeps a circular wave's handedness, defined relative to its
+ * travel direction, the same when the wave is reversed. With axis extinction
+ * the decay D is evaluated separately for e_y and e_z.
  */
 export function fieldComponents(
   x: number,
@@ -142,25 +165,27 @@ export function fieldComponents(
   out: FieldPair,
 ): void {
   phaseAndDecay(x, t, wave, material, scratchPhaseDecay);
-  const scale = wave.amplitude * scratchPhaseDecay.decay;
+  const axes = material.axisExtinction;
+  const scaleY = wave.amplitude * (axes ? decayAt(x, axes.vertical, wave, material) : scratchPhaseDecay.decay);
+  const scaleZ = wave.amplitude * (axes ? decayAt(x, axes.horizontal, wave, material) : scratchPhaseDecay.decay);
   const phase = scratchPhaseDecay.phase;
 
   switch (wave.polarization) {
     case "vertical":
-      out.y = scale * Math.sin(phase);
+      out.y = scaleY * Math.sin(phase);
       out.z = 0;
       break;
     case "horizontal":
       out.y = 0;
-      out.z = -scale * Math.sin(phase);
+      out.z = -scaleZ * Math.sin(phase);
       break;
     case "leftCircular":
-      out.y = scale * Math.sin(phase - HALF_PI);
-      out.z = scale * Math.sin(phase);
+      out.y = scaleY * Math.sin(phase - HALF_PI);
+      out.z = wave.direction * scaleZ * Math.sin(phase);
       break;
     case "rightCircular":
-      out.y = scale * Math.sin(phase + HALF_PI);
-      out.z = scale * Math.sin(phase);
+      out.y = scaleY * Math.sin(phase + HALF_PI);
+      out.z = wave.direction * scaleZ * Math.sin(phase);
       break;
   }
 }

@@ -167,6 +167,52 @@ describe("fieldComponents", () => {
   });
 });
 
+describe("circular handedness", () => {
+  /** Sense of rotation of E about the travel direction at a fixed point: +1 or −1. */
+  function rotationAboutTravel(wave: WaveSnapshot, x: number, material: MaterialSnapshot): number {
+    const before = evalField(x, 0.4, wave, material);
+    const after = evalField(x, 0.41, wave, material);
+    return Math.sign(wave.direction * (before.y * after.z - before.z * after.y));
+  }
+
+  it("is unchanged by reversing the wave, in vacuum and through a slab", () => {
+    for (const material of [VACUUM, makeSlab()]) {
+      for (const x of [-20, 0.7, 20]) {
+        const sense = (polarization: "leftCircular" | "rightCircular", direction: 1 | -1): number =>
+          rotationAboutTravel(makeWave({ polarization, direction, refractiveIndex: 1.5 }), x, material);
+        expect(sense("leftCircular", 1)).not.toBe(0);
+        expect(sense("leftCircular", -1)).toBe(sense("leftCircular", 1));
+        expect(sense("rightCircular", -1)).toBe(sense("rightCircular", 1));
+        expect(sense("rightCircular", 1)).toBe(-sense("leftCircular", 1));
+      }
+    }
+  });
+});
+
+describe("axis extinction (linear polarizer)", () => {
+  const polarizer: MaterialSnapshot = { ...makeSlab(), axisExtinction: { vertical: 0.5, horizontal: 0 } };
+  const beyond = polarizer.halfLength + 2;
+  const transmitted = Math.exp((-0.5 * 2 * polarizer.halfLength) / Math.PI);
+
+  it("absorbs the vertical component and passes the horizontal one, ignoring the wave's own κ", () => {
+    for (const polarization of ["vertical", "horizontal", "leftCircular", "rightCircular"] as const) {
+      const wave = makeWave({ polarization, extinction: 0.9 });
+      const inVacuum = evalField(beyond, 0.3, wave, VACUUM);
+      const filtered = evalField(beyond, 0.3, wave, polarizer);
+      expect(filtered.y).toBeCloseTo(inVacuum.y * transmitted, 10);
+      expect(filtered.z).toBeCloseTo(inVacuum.z, 10);
+    }
+  });
+
+  it("does nothing before the slab, on either side", () => {
+    for (const direction of [1, -1] as const) {
+      const wave = makeWave({ direction });
+      const x = -direction * beyond;
+      expect(evalField(x, 0.3, wave, polarizer).y).toBeCloseTo(evalField(x, 0.3, wave, VACUUM).y, 10);
+    }
+  });
+});
+
 describe("magneticFromElectric", () => {
   it("B is perpendicular to E for every polarization", () => {
     const b: FieldPair = { y: 0, z: 0 };

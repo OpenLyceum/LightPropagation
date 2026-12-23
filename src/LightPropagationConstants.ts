@@ -9,8 +9,8 @@
  * Conventions
  * ───────────
  *  - The wave model uses EMANIM's dimensionless units (c = 1): distances are
- *    measured along the propagation axis in "axis units" where the sample step
- *    is π/18, and time is measured so that phase = x/ƛ − t/ƛ. They are NOT SI
+ *    measured along the propagation axis in "axis units" (the axis spans
+ *    16π), and time is measured so that phase = x/ƛ − t/ƛ. They are NOT SI
  *    units; see doc/model.md for the mapping to physical quantities.
  *  - Layout / chrome values are in screen pixels.
  *  - Colour strings live in LightPropagationColors.ts, not here.
@@ -32,17 +32,25 @@ export const PANEL_CORNER_RADIUS = 6;
 /** Half-length of the propagation axis: x ∈ [−8π, +8π]. */
 export const WAVE_AXIS_HALF_LENGTH = 8 * Math.PI;
 
-/** Number of samples along the propagation axis (step π/18 over 16π). */
-export const WAVE_SAMPLE_COUNT = 289;
+/**
+ * Number of samples along the propagation axis: four times EMANIM's 288
+ * intervals (step π/72 over 16π), so the shortest wave inside the densest
+ * material (w = 1, n = 2) still gets 18 samples per wavelength and is drawn
+ * smoothly.
+ */
+export const WAVE_SAMPLE_COUNT = 4 * 288 + 1;
 
 /** Spacing between adjacent samples along the propagation axis. */
 export const WAVE_SAMPLE_STEP = (2 * WAVE_AXIS_HALF_LENGTH) / (WAVE_SAMPLE_COUNT - 1);
+
+/** Time advance of one EMANIM animation frame, in axis units; also the step button's increment. */
+export const FRAME_TIME_STEP = Math.PI / 18;
 
 /**
  * Simulation-time advance per real-time second at normal speed, in axis units.
  * EMANIM advances t by π/18 per frame at 30 fps ⇒ 30·π/18 = 5π/3 ≈ 5.236.
  */
-export const TIME_SCALE = (30 * Math.PI) / 18;
+export const TIME_SCALE = 30 * FRAME_TIME_STEP;
 
 // ── Wave controls (slider → model, EMANIM ranges) ─────────────────────────────
 
@@ -138,6 +146,7 @@ LightPropagationNamespace.register("LightPropagationConstants", {
   WAVE_AXIS_HALF_LENGTH,
   WAVE_SAMPLE_COUNT,
   WAVE_SAMPLE_STEP,
+  FRAME_TIME_STEP,
   TIME_SCALE,
   AMPLITUDE_RANGE,
   AMPLITUDE_DEFAULT,

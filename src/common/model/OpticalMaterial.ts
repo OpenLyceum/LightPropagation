@@ -4,7 +4,9 @@
  * Reactive model of the material slab: on/off, length, and the refractive
  * index n and extinction coefficient κ that each wave sees. One abstraction
  * covers absorbers, refractive media, polarizers (κ₁ ≠ κ₂), wave plates
- * (n₁ ≠ n₂) and optically active media (circular basis + n₁ ≠ n₂).
+ * (n₁ ≠ n₂) and optically active media (circular basis + n₁ ≠ n₂). On the
+ * Polarization screen κ₁/κ₂ act on the vertical/horizontal field components
+ * instead of on wave 1/wave 2; see WaveSceneModel's extinctionActsOn.
  *
  * The "same as wave 1" coupling replicates EMANIM:
  *   - checking it copies wave 1's n/κ onto wave 2 and keeps them tracking;

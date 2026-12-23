@@ -18,7 +18,7 @@ Four screens share the same physics core (`WaveSceneModel`):
 | Screen | Pedagogical focus |
 |---|---|
 | **Intro** | One wave; polarization, amplitude, wavelength, 3D view |
-| **Polarization** | Two waves + sum; shared λ; κ-only material (polarizer) |
+| **Polarization** | Two waves + sum; shared λ; κ-only material with fixed axes (polarizer) |
 | **Wave Plates** | Locked V+H basis; n-only material; QWP/HWP presets; retardation readout |
 | **Lab** | Full EMANIM parity: 20 presets, all controls, permalinks |
 
@@ -31,7 +31,7 @@ to cross-validate the equations.
 
 The model uses EMANIM's dimensionless units with the wave speed c = 1; they are **not** SI units.
 Distances along the propagation axis are "axis units" (the visible axis spans x ∈ [−8π, +8π],
-sampled at 289 points, step π/18), and time is measured so that the vacuum phase is x/ƛ − t/ƛ.
+sampled at 1153 points, step π/72), and time is measured so that the vacuum phase is x/ƛ − t/ƛ.
 
 | Quantity | Symbol | Control → model mapping | Range (control) |
 |---|---|---|---|
@@ -40,7 +40,7 @@ sampled at 289 points, step π/18), and time is measured so that the vacuum phas
 | Phase difference (wave 2) | δ | degrees → radians | −180° – 180°, step 10°, default 0° |
 | Material length number | m | slab length L = m·π/2 | 1 – 32 (integer), default 16 |
 | Refractive index (per wave) | n | direct | 1.00 – 2.00, step 0.05, default 1.00 |
-| Extinction coefficient (per wave) | κ | direct | 0.00 – 1.00, step 0.05, default 0.00 |
+| Extinction coefficient (per wave; per axis on the Polarization screen) | κ | direct | 0.00 – 1.00, step 0.05, default 0.00 |
 | Time | t | advances π/18 axis units per 1/30 s at normal speed (TIME_SCALE = 30π/18 ≈ 5.236 axis units/s) | slow ×0.25, normal ×1, fast ×2 |
 
 ## Governing equations
@@ -68,15 +68,19 @@ The offsets make the phase continuous at both interfaces:
 
 ### Polarization components
 
-y is the vertical transverse axis and z the other transverse axis. The signs mirror the EMANIM web
-app verbatim (see Simplifications):
+y is the vertical transverse axis and z the other transverse axis. For forward waves (d = +1) the signs
+mirror the EMANIM web app (see Simplifications):
 
 | Polarization | e_y | e_z |
 |---|---|---|
 | Vertical | A·D·sin Φ | 0 |
 | Horizontal | 0 | −A·D·sin Φ |
-| Left circular | A·D·sin(Φ − π/2) | A·D·sin Φ |
-| Right circular | A·D·sin(Φ + π/2) | A·D·sin Φ |
+| Left circular | A·D·sin(Φ − π/2) | d·A·D·sin Φ |
+| Right circular | A·D·sin(Φ + π/2) | d·A·D·sin Φ |
+
+Handedness is the sense of rotation about the travel direction. The factor d keeps it the same when a
+circular wave is reversed: without it, the field at a fixed point would keep rotating the same way in
+space while the wave traveled the other way, and a "left circular" wave would become right circular.
 
 The displayed **sum** is the componentwise sum of the two waves' fields. A **standing wave** is
 wave 1 reversed plus wave 2 forward at equal wavelength.
@@ -96,6 +100,9 @@ Because n and κ are per wave, a single slab models:
   φ_b after.
 - **Polarizer (linear dichroism)** — vertical + horizontal basis with κ₁ ≠ κ₂: one component is
   absorbed, the transmitted sum becomes linearly polarized along the surviving axis.
+  On the **Polarization** screen the waves can have any polarization, so the filter's axes are fixed
+  instead: κ_vertical acts on e_y and κ_horizontal on e_z of *both* waves (D is evaluated once per
+  component). It starts at κ_vertical = 0.5, κ_horizontal = 0. The Lab keeps EMANIM's per-wave κ.
 - **Wave plate (linear birefringence)** — vertical + horizontal basis with n₁ ≠ n₂: the components
   are retarded relative to each other by Δφ = (n₁ − n₂)·L/ƛ = 2π(n₁ − n₂)L/λ. Δφ = π/2 (quarter-wave
   plate) turns 45° linear light circular; Δφ = π (half-wave plate) mirrors the polarization plane.
@@ -123,7 +130,7 @@ exactly with 0.05 index steps.)
 - **B not n-scaled**: inside a medium the physical B amplitude is n·E/c; the sim draws B with the
   same amplitude as E everywhere (it is a direction/phase visual aid, not a magnitude readout).
 - **Sign conventions**: the horizontal component's sign (e_z = −A·D·sin Φ) and the circular
-  handedness assignments mirror the EMANIM web app exactly rather than any particular optics
+  handedness assignments mirror the EMANIM web app for forward waves rather than any particular optics
   textbook convention. Handedness naming varies across the literature; what matters physically is
   that the two circular polarizations are mutually opposite, 90° apart in phase.
 - The two waves are collinear plane waves with a shared transverse basis; there is no beam

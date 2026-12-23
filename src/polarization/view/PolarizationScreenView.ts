@@ -98,6 +98,12 @@ export class PolarizationScreenView extends WaveScreenView {
 
     const materialControl = new MaterialControlNode(scene.material, {
       titleStringProperty: controls.material.polarizerTitleStringProperty,
+      // The filter absorbs field components along fixed axes, not waves, so the
+      // rows are named for the axes and do not borrow the wave colors.
+      wave1LabelProperty: controls.polarization.verticalStringProperty,
+      wave2LabelProperty: controls.polarization.horizontalStringProperty,
+      wave1LabelColorProperty: LightPropagationColors.textColorProperty,
+      wave2LabelColorProperty: LightPropagationColors.textColorProperty,
       showRefractiveIndex: false,
     });
 
